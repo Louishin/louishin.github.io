@@ -108,4 +108,6 @@ export const merge = list => mergeGeometries(list, false);
 export function mesh(geo, mat, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; }
 export function put(geo, x, y, z, rx = 0, ry = 0, rz = 0, s = 1) { const m = new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), typeof s === 'number' ? V(s, s, s) : s); return geo.applyMatrix4(m); }
 export async function json(url) { for (let i = 0; ; i++) try { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return await r.json(); } catch (e) { if (i > 1) throw e; await new Promise(r => setTimeout(r, 600 * (i + 1))); } }
+// The layout the stylesheet uses: story beside the picture, or under it on an upright phone.
+export const beside = () => innerWidth > 860 || (innerWidth > 560 && innerHeight <= 520);
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

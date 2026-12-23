@@ -5,7 +5,7 @@ import { createSky } from './sky.js';
 import { createBird } from './bird.js';
 import { GEMS } from './gems.js';
 import { STONES, TOUR, byId } from './content.js';
-import { G, V, C, TAU, clamp, lerp, damp, smooth, ease, easeOut, glow, word, mesh, paper, reduced } from './kit.js';
+import { G, V, C, TAU, clamp, lerp, damp, smooth, ease, easeOut, glow, word, mesh, paper, beside, reduced } from './kit.js';
 import { createUI } from './ui.js';
 import { createAudio } from './audio.js';
 import { createWonders } from './wonders.js';
@@ -58,7 +58,8 @@ async function build() {
 
 // ---- input ----------------------------------------------------------------
 let soon = 0; const keys = {}, ptr = { x: 0, y: 0, down: false, sx: 0, sy: 0, moved: 0, over: true, touch: false, id: null };
-const typing = e => /input|textarea|select/i.test(e.target.tagName);
+// Sliders keep their arrow keys; everything else still works while one is in focus.
+const typing = e => /textarea|select/i.test(e.target.tagName) || (e.target.tagName === 'INPUT' && (e.target.type !== 'range' || /^(arrow|page|home|end)/i.test(e.key)));
 addEventListener('keydown', e => {
   if (typing(e) || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey || !e.key) return; const k = e.key.toLowerCase();
   if (S.tour && !/^(tab|shift|audio.*)$/.test(k) && e.target.tagName !== 'BUTTON') { e.preventDefault(); return tour(false); } keys[k] = true; const w = worlds[S.at];
@@ -168,7 +169,7 @@ addEventListener('popstate', e => {
   if (d) d.close(); else if (S.mode === 'dock') { S.tour = false; leave(); } else if (S.mode === 'map') chart(false); else { if (e.state?.base) history.back(); return; }
   if (open()) mark();
 });
-ctx.mark = mark;
+ctx.mark = mark; ctx.hush = () => clearTimeout(soon);
 function roll(d) { f.spin = 1; f.spinDir = d; const v = V(0, 0, -1).applyQuaternion(bird.root.quaternion); ctx.gates.puff(bird.root.position, v); audio.note(6, .2); audio.note(9, .16); f.speed = Math.max(f.speed, 90); }
 const slug = id => byId[id].short.toLowerCase().replace(/[^a-z]+/g, '-');
 ctx.slug = slug;
@@ -211,14 +212,14 @@ function perch(dt) { // while docked, the bird circles the world
 }
 
 function moveCamera(dt) {
-  let fov = 55, sx = 0, sy = 0; const W = innerWidth, H = innerHeight, wide = W > 860;
+  let fov = 55, sx = 0, sy = 0; const W = innerWidth, H = innerHeight, wide = beside();
   if (S.mode === 'dock') {
     const w = worlds[S.at], o = w.camera?.(dt, cam);
     if (!o) {
       const k = Math.exp(-7 * dt), e = 1 - k; orb.idle += dt; if (ptr.down) orb.idle = 0; if (S.tour) { orb.theta += .11 * dt; orb.r = damp(orb.r, w.view.r * fit() * .86, .3, dt); } else if (orb.idle > 3 && !reduced()) orb.theta += .035 * dt * smooth(3, 6, orb.idle); orb.theta += orb.vt * e; orb.phi = clamp(orb.phi + orb.vp * e, .25, w.view.maxPhi ?? 1.62); orb.r = clamp(orb.r * (1 + orb.vr * e), w.view.min, w.view.max * fit()); orb.vt *= k; orb.vp *= k; orb.vr *= k;
       v1.copy(w.pos).add(w.view.target); cam.pos.setFromSphericalCoords(orb.r, orb.phi, orb.theta).add(v1); m4.lookAt(cam.pos, v1, UP); cam.q.setFromRotationMatrix(m4); fov = 42;
     } else fov = o.fov ?? 50;
-    if (ui.panelOpen()) wide ? sx = Math.min(430, W * .36) / 2 : sy = H * .22;
+    if (ui.panelOpen()) wide ? sx = (H <= 520 ? Math.min(400, W * .44) : Math.min(430, W * .36)) / 2 : sy = H * .22;
   } else if (S.mode === 'intro' || S.mode === 'boot') {
     const a = S.t * .06 + .35; cam.pos.set(Math.sin(a) * 96, 6 + Math.sin(S.t * .2) * 4, Math.cos(a) * 96); m4.lookAt(cam.pos, V(0, wide ? 5 : 16, 0), UP); cam.q.setFromRotationMatrix(m4); fov = 50; if (wide) sx = -W * .17; else sy = -H * .02;
   } else if (S.mode === 'map') {

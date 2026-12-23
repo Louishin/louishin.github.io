@@ -46,7 +46,7 @@ export async function create({ group, S, ui, audio, camera, sky }) {
 
   let inside_ = false, hov = -1; const cp = V(), look = V(), m4 = new THREE.Matrix4(); let ca = 0, tilt = { x: 0, y: 0 };
   const plane = new THREE.Plane(V(0, 0, 1), 0), hit = V();
-  function go(v, tools) { inside_ = v; S.dim = v ? .35 : 1; dust.visible = v || dust.visible; ui.shut(v || innerWidth < 861 && v); S.cam.from.copy(camera.position); S.cam.fromQ.copy(camera.quaternion); S.cam.k = 0; S.cam.dur = 2.2; S.eng.grade.uFlash.value = .5; audio.chime(3); if (tools) paint(tools); }
+  function go(v, tools) { inside_ = v; S.dim = v ? .35 : 1; dust.visible = v || dust.visible; ui.shut(v); S.cam.from.copy(camera.position); S.cam.fromQ.copy(camera.quaternion); S.cam.k = 0; S.cam.dur = 2.2; S.eng.grade.uFlash.value = .5; audio.chime(3); if (tools) paint(tools); }
   function paint(el) { el.innerHTML = `<button id="in" aria-pressed="${inside_}">${inside_ ? 'Come back out' : 'Go inside the ruby'}</button>${inside_ ? '' : '<span class="say">Tap a year on the ring to read it.</span>'}`; el.firstChild.onclick = () => go(!inside_, el); }
   return {
     r: 66, view: { target: V(0, 3, 0), r: 158, theta: .5, phi: 1.27, min: 80, max: 215, circle: 76, ch: 24, maxPhi: 1.8 }, ruby, dust, inside: v => go(v),

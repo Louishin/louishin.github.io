@@ -1,7 +1,7 @@
 // The page that floats over the world: map, story sheets, résumé, letter.
 import { STONES, TOUR, byId, ME, RESUME } from './content.js';
 import { GEMS } from './gems.js';
-import { V, clamp, smooth } from './kit.js';
+import { V, clamp, smooth, beside } from './kit.js';
 
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Plain words for anyone who has never met these projects.
@@ -15,10 +15,10 @@ const ART = {
 export function createUI({ S, audio, goto, leave, start, next }) {
   const intro = $('#intro'), go = $('#go'), top = $('#top'), am = $('#menu'), list = $('#list'), mopen = $('#mopen'), help = $('#help'), panel = $('#panel'), scroll = panel.querySelector('.scroll'), prompt = $('#prompt'), hint = $('#hint'), toast = $('#toast'), tools = $('#tools'), res = $('#resume'), let_ = $('#letter'), title = $('#title'), B = document.body.classList;
   list.innerHTML = ['ruby', ...TOUR.filter(i => i !== 'ruby')].map(id => `<button data-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ART[id]}</svg><span><b>${esc(name(id))}</b>${esc(DESC[id])}</span><i>Seen</i></button>`).join('');
-  const wide = () => innerWidth > 860, menu = v => { B.toggle('menu-open', v); mopen.setAttribute('aria-expanded', v); mopen.textContent = v ? 'Hide the list' : 'Projects'; };
+  const menu = v => { B.toggle('menu-open', v); mopen.setAttribute('aria-expanded', v); mopen.textContent = v ? 'Hide the list' : 'Projects'; };
   mopen.onclick = () => menu(!B.contains('menu-open')); list.onclick = e => { const b = e.target.closest('button'); if (b) { if (S.tour) S.ctx.tour(false); menu(false); goto(b.dataset.id); b.blur(); } };
   let kb = false; addEventListener('keydown', e => { if (e.key === 'Tab') kb = true; }, true); addEventListener('pointerdown', () => kb = false, true); // moving by keyboard? then focus follows the story
-  const show = d => { if (!d.open) d.showModal(); S.ctx?.mark?.(); }; $('#how').onclick = $('#how2').onclick = () => show(help); $('#helpgo').onclick = () => { help.close(); if (S.mode === 'fly') menu(true); }; $('#helptour').onclick = () => { help.close(); S.ctx.tour(true); };
+  const show = d => { if (!d.open) { d.showModal(); d.scrollTop = 0; } S.ctx?.mark?.(); }; $('#how').onclick = $('#how2').onclick = () => show(help); $('#helpgo').onclick = () => { help.close(); if (S.mode === 'fly') { menu(true); if (kb) list.querySelector('button').focus(); } }; $('#helptour').onclick = () => { help.close(); S.ctx.tour(true); };
   const cap = $('#caption');
   const labels = STONES.map(s => { const d = document.createElement('div'); d.innerHTML = `${esc(name(s.id))}<small>${esc(DESC[s.id])}</small>`; $('#labels').append(d); return { s, d, t: d.querySelector('small'), v: V() }; });
 
@@ -68,7 +68,7 @@ export function createUI({ S, audio, goto, leave, start, next }) {
     intro(on) { intro.classList.toggle('gone', !on); top.hidden = am.hidden = on; B.toggle('flying', !on); },
     hints() { },
     travel(id) { menu(false); title.classList.remove('on'); cap.classList.remove('show'); panel.hidden = tools.hidden = true; B.remove('docked', 'sheet-in'); B.add('flying'); if (id) { document.documentElement.style.setProperty('--hue', GEMS[id].css); hint.classList.remove('show'); } },
-    map(on) { menu(false); hint.classList.remove('show'); B.toggle('map', on); $('#rise').textContent = on ? 'Back down' : 'See it all from above'; tools.innerHTML = ''; tools.hidden = !on; if (on) { const R = document.documentElement.style; R.setProperty('--hue', '#ffc46b'); R.setProperty('--on', '#1f0610'); S.ctx.setting.tools(tools); } },
+    map(on) { menu(false); labels.forEach(l => l.w = 0); hint.classList.remove('show'); B.toggle('map', on); $('#rise').textContent = on ? 'Back down' : 'See it all from above'; tools.innerHTML = ''; tools.hidden = !on; if (on) { const R = document.documentElement.style; R.setProperty('--hue', '#ffc46b'); R.setProperty('--on', '#1f0610'); S.ctx.setting.tools(tools); } },
     prompt(id) { if (id === shown) return; shown = id; prompt.hidden = !id; if (id) { prompt.textContent = id === 'ruby' ? 'Read about me' : `Visit ${byId[id].short}`; prompt.style.setProperty('--hue', GEMS[id].css); prompt.classList.toggle('dark', ['diamond', 'pearl', 'topaz', 'cat'].includes(id)); } },
     dock(id) {
       menu(false);
@@ -78,10 +78,10 @@ export function createUI({ S, audio, goto, leave, start, next }) {
       title.textContent = id === 'ruby' || S.tour ? '' : s.short; title.classList.remove('on'); void title.offsetWidth; title.classList.add('on');
       scroll.innerHTML = `<h2>${esc(s.title)}</h2><p class="line">${esc(s.line)}</p>${s.body.map(b => `<p>${esc(b)}</p>`).join('')}<ul class="facts">${s.facts.map(f => `<li><b>${esc(f[0])}</b><span>${esc(f[1])}</span></li>`).join('')}</ul>${s.stack ? `<p class="stack">${esc(s.stack.join(', '))}</p>` : ''}<div class="links">${s.links.map(link).join('')}</div><p class="lore">${esc(g.name)} sits in the ${s.dir === null ? 'centre' : s.dirName} of the setting and belongs to ${g.planet === 'Sun' || g.planet === 'Moon' ? 'the ' : ''}${g.planet}.${id === 'ruby' ? ' Campus footprints © OpenStreetMap contributors.' : ''}</p>`;
       scroll.scrollTop = 0; const n = TOUR[(TOUR.indexOf(id) + 1) % TOUR.length]; $('#nxt').textContent = `Next: ${name(n)}`;
-      const small = innerWidth <= 860; setTimeout(() => { if (S.at !== id || S.tour) return; cap.classList.remove('show'); panel.hidden = false; panel.classList.remove('shut', 'in'); void panel.offsetWidth; panel.classList.add('in'); if (kb) scroll.focus({ preventScroll: true }); setTimeout(() => panel.classList.remove('in'), 950); B.add('sheet-in'); w.tools?.(tools); tools.hidden = !w.tools; }, S.snap || S.t < 1 ? 0 : id === 'coral' ? 700 : 1300);
+      setTimeout(() => { if (S.at !== id || S.tour) return; cap.classList.remove('show'); panel.hidden = false; panel.classList.remove('shut', 'in'); void panel.offsetWidth; panel.classList.add('in'); if (kb) scroll.focus({ preventScroll: true }); setTimeout(() => panel.classList.remove('in'), 950); B.add('sheet-in'); w.tools?.(tools); tools.hidden = !w.tools; }, S.snap || S.t < 1 ? 0 : id === 'coral' ? 700 : 1300);
       B.add('docked'); B.remove('flying'); prompt.hidden = true; shown = null; am.querySelectorAll('button').forEach(b => b.classList.toggle('here', b.dataset.id === id));
     },
-    undock() { if (wide() && !S.tour) menu(true); if (kb) mopen.focus(); panel.hidden = tools.hidden = true; tools.innerHTML = ''; B.remove('docked', 'sheet-in'); B.add('flying'); am.querySelectorAll('.here').forEach(b => b.classList.remove('here')); },
+    undock() { if (innerWidth > 860 && innerHeight > 520 && !S.tour) menu(true); if (kb) mopen.focus(); panel.hidden = tools.hidden = true; tools.innerHTML = ''; B.remove('docked', 'sheet-in'); B.add('flying'); am.querySelectorAll('.here').forEach(b => b.classList.remove('here')); },
     shut(v) { panel.classList.toggle('shut', v); B.toggle('sheet-in', !v); },
     collect(id, n) { am.querySelector(`[data-id=${id}]`).classList.add('found'); if (n > 1 && n < 9) setTimeout(() => S.at === id && say(`You have seen ${n} of 9 projects.`, 4200), 1500); },
     closeTop() { if (toast.classList.contains('act')) { toast.className = ''; return true; } return false; },
@@ -89,7 +89,7 @@ export function createUI({ S, audio, goto, leave, start, next }) {
       if (S.mode === 'boot' || S.mode === 'intro') return;
       const W = innerWidth, H = innerHeight; for (const l of labels) {
         const w = worlds[l.s.id]; if (!w) continue; l.v.copy(w.pos).y += l.s.id === 'ruby' ? 50 : 62; const d = l.v.distanceTo(camera.position); l.v.project(camera); const map = S.mode === 'map', on = (map || (S.mode === 'fly' && camera.position.y > -120)) && l.v.z < 1 && Math.abs(l.v.x) < 1.1 && Math.abs(l.v.y) < 1.15 && (!S.auto || S.auto.id === l.s.id);
-        l.o = clamp((l.o || 0) + (on ? dt * 3 : -dt * 4)); const o = l.o * (map ? (S.ctx.setting.lit(l.s.id) ? 1 : .28) : smooth(780, 560, d) * smooth(50, 90, d)); l.d.style.opacity = o; if (o > .01) { l.d.style.transform = `translate(${(map && W < 600 ? clamp((l.v.x * .5 + .5) * W, 56, W - 56) : (l.v.x * .5 + .5) * W).toFixed(1)}px,${((-l.v.y * .5 + .5) * H).toFixed(1)}px) translate(-50%,-100%) scale(${map ? (W < 600 ? .7 : .95) : clamp(1.25 - d / 900, .62, 1.1).toFixed(3)})`; }
+        l.o = clamp((l.o || 0) + (on ? dt * 3 : -dt * 4)); const o = l.o * (map ? (S.ctx.setting.lit(l.s.id) ? 1 : .28) : smooth(780, 560, d) * smooth(50, 90, d)); l.d.style.opacity = o; if (o > .01) { l.d.style.transform = `translate(${(map && W < 600 ? clamp((l.v.x * .5 + .5) * W, (l.w ||= l.d.offsetWidth * .36) + 4, W - 4 - l.w) : (l.v.x * .5 + .5) * W).toFixed(1)}px,${((-l.v.y * .5 + .5) * H).toFixed(1)}px) translate(-50%,-100%) scale(${map ? (W < 600 ? .7 : .95) : clamp(1.25 - d / 900, .62, 1.1).toFixed(3)})`; }
       }
     }
   };
