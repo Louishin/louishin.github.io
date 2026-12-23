@@ -64,7 +64,7 @@ export const TOUR = ['topaz', 'emerald', 'diamond', 'pearl', 'coral', 'hessonite
 
 // The ring around the ruby.
 export const ORBIT = [
-  { y: '2023', t: 'Physics instructor and tutor', d: 'Led review sessions for Physics 113, then tutored physics and maths at UMass Boston.' },
+  { y: '2023', t: 'Physics instructor and tutor', d: 'Led review sessions for Physics 113, then tutored physics and math at UMass Boston.' },
   { y: '2024', t: 'AI Fellow, Break Through Tech at MIT', d: 'A year-long fellowship, selected from 3,000+ applicants. Machine learning coursework, industry projects, MIT mentors.' },
   { y: '2024', t: 'AI Studio Intern, Simulate Anything', d: 'Explored generative models, including diffusion, and ran open-source language models locally.' },
   { y: '2024', t: 'Academic Peer Advisor, ACES Center', d: 'Degree audits, résumé workshops and onboarding for new students at UMass Boston.' },
@@ -86,7 +86,7 @@ export const RESUME = {
     ['Software Engineer Co-op', 'DOM Tech Academy, Waltham MA', 'Jun to Sep 2025', ['Built efficiency improvements for an early-stage educational software platform: production code, debugging and API integrations.', 'Lead instructor for the robotics program; designed curriculum and mentored young coders.']],
     ['AI Fellow', 'Break Through Tech AI Fellowship, MIT', 'May 2024 to Apr 2025', ['Led the team to 1st place of 240+ teams in Equitable AI for Dermatology: ViT and Swin transformers, 76.3 weighted F1 across 16 skin conditions.', 'Ran 200+ hyperparameter sweeps in W&B and engineered augmentation for underrepresented skin types.']],
     ['AI Studio Intern', 'Simulate Anything, Boston MA', 'Aug to Dec 2024', ['Explored generative AI models, including diffusion models, and ran open-source language models locally with Ollama.']],
-    ['Academic Peer Advisor, tutor and instructor', 'UMass Boston', '2023 to 2025', ['Advised new students, tutored physics and maths, and led supplemental instruction for Physics 113.']],
+    ['Academic Peer Advisor, tutor and instructor', 'UMass Boston', '2023 to 2025', ['Advised new students, tutored physics and math, and led supplemental instruction for Physics 113.']],
   ],
   edu: ['B.S. in Computer Science and Physics, University of Massachusetts Boston', 'Sept 2022 to Aug 2026. GPA 3.785, summa cum laude', 'Machine Learning, Computer Graphics, Compilers, Numerical Methods, Computational Physics'],
   awards: ['National Winner, Jo Anne J. Trow Scholarship (2025)', 'Physics Departmental Award for Distinction (2026)', 'Paul M. English ’87 CS Endowed Scholarship (2025/26)', 'Northrop Grumman Scholarship (2024, 2025)', '3rd place, iQuHACK 2025, D-Wave challenge', '2nd place, HackHealth 2026', 'Dean’s List, seven times'],
