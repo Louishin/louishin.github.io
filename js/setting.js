@@ -23,7 +23,7 @@ export function createSetting(ctx) {
       vertexShader: `attribute vec3 u;uniform float uG;varying vec2 vU;varying vec3 vW,vN;varying float vD;void main(){vU=u.xy;vec4 w=modelMatrix*vec4(position-normal*u.z*.78*smoothstep(-.02,.03,u.x-uG),1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vec4 m=viewMatrix*w;vD=-m.z;gl_Position=projectionMatrix*m;}`,
       fragmentShader: `varying vec2 vU;varying vec3 vW,vN;varying float vD;uniform float uG,uTime;uniform vec3 uSunCol;${FOG_FRAG}
       void main(){float d=uG-vU.x;vec3 c;
-        if(d<0.){if(vU.y>.5||fract(vU.x*46.)>.3)discard;c=vec3(.42,.12,.1);}
+        if(d<0.){if(vU.y>.5||fract(vU.x*46.)>.3)discard;c=vec3(.95,.55,.3);}
         else{vec3 n=normalize(vN),v=normalize(cameraPosition-vW);vec3 h=reflect(-v,n);float k=.5+.5*dot(n,normalize(vec3(.4,.8,.45)));
           c=mix(vec3(.3,.09,.02),vec3(.98,.6,.16),k*k);
           c+=vec3(1.,.8,.42)*pow(max(0.,sin(h.x*5.+h.y*7.+vW.x*.012+uTime*.35)),10.)*.9;
@@ -80,7 +80,7 @@ export function createGates(ctx) {
   const { scene, S, worlds, audio, ui, f, bird } = ctx, r = rng(77), parts = [], R = 17;
   const bead = (x, y, z, s, c) => { const g = new THREE.IcosahedronGeometry(s, 0); g.rotateX(r() * 3); g.rotateY(r() * 3); g.translate(x, y, z); parts.push(tinted(g, c)); };
   const N = 40, col = ['#ff9d1c', '#ffc22e', '#f4661c', '#ffd75e']; for (let i = 0; i < N; i++) { const a = i / N * TAU; for (const k of [-1, 1]) bead(Math.cos(a) * (R + k * .5), Math.sin(a) * (R + k * .5), k * .9, 1.7 + r() * .35, col[(i + (k > 0 ? 1 : 0)) % 4]); }
-  for (let i = -4; i <= 4; i++) { const x = i * 3.5, y = Math.sqrt(R * R - x * x), n = 3 + (Math.abs(i) % 2) * 2; for (let j = 0; j < n; j++) bead(x, y - 2.2 - j * 1.5, 0, .72, j % 2 ? '#fff3d6' : '#d3123c'); const l = new THREE.ConeGeometry(.9, 3.4, 4).scale(1, 1, .25).rotateX(Math.PI).translate(x, y - 2.8 - n * 1.5, 0); parts.push(tinted(l, '#4f9a4c')); }
+  for (let i = -4; i <= 4; i++) { const x = i * 3.5, y = Math.sqrt(R * R - x * x), n = 3 + (Math.abs(i) % 2) * 2; for (let j = 0; j < n; j++) bead(x, y - 2.2 - j * 1.5, 0, .72, j % 2 ? '#fff3d6' : '#ff7d62'); const l = new THREE.ConeGeometry(.9, 3.4, 4).scale(1, 1, .25).rotateX(Math.PI).translate(x, y - 2.8 - n * 1.5, 0); parts.push(tinted(l, '#4f9a4c')); }
   const geo = merge(parts), mat = paper('#fff', { vc: 1, scale: .3, emissive: '#5a1c00', ei: .5 });
   const gates = RINGPAIRS(worlds).map(([a, b, ang]) => { const m = mesh(geo, mat); m.position.set(Math.sin(ang) * 400, (worlds[a].pos.y + worlds[b].pos.y) / 2, -Math.cos(ang) * 400); m.rotation.y = -ang + Math.PI / 2; m.castShadow = false; scene.add(m); return { m, a, b, prev: 0, kick: 0 }; });
   // petals thrown by a gate

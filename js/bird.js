@@ -5,7 +5,7 @@ import { V, C, G, paper, shader, clamp, damp, TAU } from './kit.js';
 const tri = list => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(list.flat(2)), 3)); g.computeVertexNormals(); return g; };
 export function createBird(scene) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body); scene.add(root);
-  const top = paper('#fbf0df', { side: THREE.FrontSide, grain: .3, scale: .8, emissive: '#5a3024', ei: .22 }), under = paper('#f2a127', { side: THREE.BackSide, grain: .3, scale: .8, emissive: '#7a3000', ei: .3 }), red = paper('#c4143a', { side: THREE.DoubleSide, scale: .8, emissive: '#500', ei: .4 });
+  const top = paper('#fbf0df', { side: THREE.FrontSide, grain: .3, scale: .8, emissive: '#5a3024', ei: .22 }), under = paper('#f2a127', { side: THREE.BackSide, grain: .3, scale: .8, emissive: '#7a3000', ei: .3 }), red = paper('#ff7350', { side: THREE.DoubleSide, scale: .8, emissive: '#7a2400', ei: .4 });
   const both = (g, p) => { for (const m of [top, under]) { const x = new THREE.Mesh(g, m); x.castShadow = true; p.add(x); } };
   // hull and neck
   const n = [0, .12, -1.5], b = [0, .34, .1], k = [0, -.5, .0], t = [0, .05, 1.5], L = [-.42, .02, -.1], R = [.42, .02, -.1];

@@ -34,15 +34,16 @@ function hull(planes) {
 const geoCache = {};
 const CUTS = { brilliant: () => brilliant(8), oval: () => squash(brilliant(8), 1.28, .95, 1), cushion: () => squash(brilliant(6, .42), 1.12, 1, 1.05), step: () => step(), tall: () => squash(brilliant(8, .5), 1, 1.3, 1) };
 
-export function cutGem(cutName, color, { ior = 1.76, absorb = 1.1, size = 1, fire = .02, inner = 0 } = {}) {
+export function cutGem(cutName, color, { ior = 1.76, absorb = 1.1, size = 1, fire = .02, inner = 0, second } = {}) {
   const planes = geoCache[cutName + 'p'] ??= CUTS[cutName](), geo = geoCache[cutName] ??= hull(planes);
   const arr = Array.from({ length: MAXP }, (_, i) => new THREE.Vector4(...(planes[i] || [0, 1, 0, 9])));
-  const col = C(color), ab = V(-Math.log(Math.max(col.r, .004)), -Math.log(Math.max(col.g, .004)), -Math.log(Math.max(col.b, .004))).multiplyScalar(absorb);
+  const soak = (c, v) => v.set(-Math.log(Math.max(c.r, .004)), -Math.log(Math.max(c.g, .004)), -Math.log(Math.max(c.b, .004))).multiplyScalar(absorb);
+  const col = C(color), col2 = C(second || color), ab = soak(col, V()), ab2 = soak(col2, V());
   const mat = shader({
     side: THREE.DoubleSide, defines: { NP: planes.length },
-    uniforms: { uP: { value: arr }, uAb: { value: ab }, uIor: { value: ior }, uFire: { value: fire }, uGlow: { value: inner }, uCol: { value: col }, uCam: { value: V() }, uRot: { value: new THREE.Matrix3() }, uSkyTop: G.uSkyTop, uSkyMid: G.uSkyMid, uSkyLow: G.uSkyLow, uSunDir: G.uSunDir, uSunCol: G.uSunCol },
+    uniforms: { uP: { value: arr }, uAb: { value: ab }, uAb2: { value: ab2 }, uIor: { value: ior }, uFire: { value: fire }, uGlow: { value: inner }, uCol: { value: col }, uCol2: { value: col2 }, uCam: { value: V() }, uRot: { value: new THREE.Matrix3() }, uSkyTop: G.uSkyTop, uSkyMid: G.uSkyMid, uSkyLow: G.uSkyLow, uSunDir: G.uSunDir, uSunCol: G.uSunCol },
     vertexShader: `varying vec3 vP;varying float vD;void main(){vP=position;vec4 m=modelViewMatrix*vec4(position,1.);vD=-m.z;gl_Position=projectionMatrix*m;}`,
-    fragmentShader: `varying vec3 vP;varying float vD;uniform vec4 uP[${MAXP}];uniform vec3 uAb,uCam,uCol,uSkyTop,uSkyMid,uSkyLow,uSunDir,uSunCol;uniform float uIor,uFire,uTime,uGlow;uniform mat3 uRot;${NOISE}${FOG_FRAG}
+    fragmentShader: `varying vec3 vP;varying float vD;uniform vec4 uP[${MAXP}];uniform vec3 uAb,uAb2,uCam,uCol,uCol2,uSkyTop,uSkyMid,uSkyLow,uSunDir,uSunCol;uniform float uIor,uFire,uTime,uGlow;uniform mat3 uRot;${NOISE}${FOG_FRAG}
     vec3 env(vec3 d){d=normalize(uRot*d);float y=d.y;vec3 c=mix(uSkyLow,uSkyMid,smoothstep(-.6,.15,y));c=mix(c,uSkyTop,smoothstep(.1,.9,y))*.75;
       float a=atan(d.z,d.x);float soft=smoothstep(.55,.95,sin(a*3.+1.))*smoothstep(.1,.35,y)*smoothstep(.95,.5,y);c+=vec3(1.,.95,.88)*soft*2.6;
       float pin=pow(max(0.,sin(a*7.+y*5.)*sin(y*13.+1.)),14.);c+=vec3(1.,.96,.9)*pin*4.;
@@ -56,14 +57,14 @@ export function cutGem(cutName, color, { ior = 1.76, absorb = 1.1, size = 1, fir
       else{p=uCam;r=rd;}
       for(int b=0;b<5;b++){
         float t=1e3;vec3 m=n;for(int i=0;i<NP;i++){float dn=dot(uP[i].xyz,r);if(dn>1e-4){float q=(uP[i].w-dot(uP[i].xyz,p))/dn;if(q>1e-4&&q<t){t=q;m=uP[i].xyz;}}}
-        if(t>99.)break;p+=r*t;path+=t;thr*=exp(-uAb*t);
+        if(t>99.)break;vec3 ab=mix(uAb2,uAb,smoothstep(-.75,.7,p.y+r.y*t*.5));p+=r*t;path+=t;thr*=exp(-ab*t);
         vec3 o=refract(r,-m,uIor);
         if(dot(o,o)>.01){float f0=.09;float F=f0+(1.-f0)*pow(1.-max(0.,dot(o,m)),5.);
           vec3 e=uFire>.03?vec3(env(o+uFire*m).r,env(o).g,env(o-uFire*m).b):env(o);col+=thr*e*(1.-F);thr*=F;}
         r=reflect(r,m);
       }
       col+=thr*env(r)*.55;
-      col+=uCol*uGlow*(.35+.65*exp(-path*.35))*(.85+.15*sin(uTime*1.3+path*3.));
+      col+=mix(uCol2,uCol,smoothstep(-.9,.6,vP.y))*uGlow*(.35+.65*exp(-path*.35))*(.85+.15*sin(uTime*1.3+path*3.));
       gl_FragColor=vec4(fogged(col,vD),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -72,6 +73,7 @@ export function cutGem(cutName, color, { ior = 1.76, absorb = 1.1, size = 1, fir
   const m = new THREE.Mesh(geo, mat); m.scale.setScalar(size);
   const inv = new THREE.Matrix4();
   m.onBeforeRender = (_, __, cam) => { inv.copy(m.matrixWorld).invert(); mat.uniforms.uCam.value.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(inv); mat.uniforms.uRot.value.setFromMatrix4(m.matrixWorld); const e = mat.uniforms.uRot.value.elements, s = 1 / Math.hypot(e[0], e[1], e[2]); mat.uniforms.uRot.value.multiplyScalar(s); mat.uniformsNeedUpdate = true; };
+  m.tint = (a, b) => { col.copy(a); col2.copy(b); soak(a, ab); soak(b, ab2); };
   return m;
 }
 // Pearl and cat's eye are polished domes, where the sheen follows the viewer.
@@ -102,7 +104,7 @@ export function coral(size = 1) {
   const m = new THREE.Mesh(merge(geos), new THREE.MeshPhysicalMaterial({ color: '#e2371f', roughness: .28, clearcoat: 1, clearcoatRoughness: .2, emissive: '#7a0d05', emissiveIntensity: .5 })); m.scale.setScalar(size); return m;
 }
 export const GEMS = {
-  ruby: { name: 'Ruby', hi: 'माणिक', planet: 'Sun', css: '#d3123c', make: s => cutGem('tall', '#ff1038', { size: s, absorb: .42, ior: 1.77, inner: .16 }) },
+  ruby: { name: 'Ruby', hi: 'माणिक', planet: 'Sun', css: '#d6336c', make: s => cutGem('tall', '#ff4b86', { size: s, absorb: .62, ior: 1.77, inner: .26, second: '#ffa23a' }) },
   diamond: { name: 'Diamond', hi: 'हीरा', planet: 'Venus', css: '#eaf3f6', make: s => cutGem('brilliant', '#f4fbff', { size: s, ior: 2.3, absorb: .2, fire: .07 }) },
   pearl: { name: 'Pearl', hi: 'मोती', planet: 'Moon', css: '#f1dcd8', make: s => dome('pearl', s * .85) },
   coral: { name: 'Red coral', hi: 'मूंगा', planet: 'Mars', css: '#f0472c', make: s => coral(s) },

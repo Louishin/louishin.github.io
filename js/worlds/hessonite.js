@@ -2,7 +2,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { V, C, G, TAU, shader, FOG_FRAG, NOISE, paper, cut, svgish, merge, mesh, tinted, rng, damp, clamp, glow } from '../kit.js';
 
-export const palette = { haze: .7, bloom: 0.18, top: '#5a2411', mid: '#c0662f', low: '#ffe0ae', fog: '#a8592f', sun: '#fff0d2', key: 2.7, hemi: '#ffe2bd', ground: '#5c2814', stars: .3, band: .55 };
+export const palette = { haze: .7, bloom: 0.18, top: '#2f5aa8', mid: '#f0986a', acc: '#ffc384', low: '#ffeac4', fog: '#cf9a86', sun: '#fff0d2', key: 2.7, hemi: '#ffe6cc', ground: '#6b4a56', stars: .3, band: .55 };
 const TONES = ['#f7dcc4', '#eabf98', '#cf9566', '#a9693f', '#77432a', '#47271b'];
 export async function create({ group, S, ui, audio }) {
   const N = 4500, CL = 16, r = rng(31), g = new THREE.InstancedBufferGeometry(), sq = new THREE.BoxGeometry(1, 1, .16); g.index = sq.index; g.attributes.position = sq.attributes.position; g.attributes.normal = sq.attributes.normal; g.instanceCount = N;

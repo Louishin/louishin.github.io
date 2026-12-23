@@ -1,7 +1,7 @@
 // Flight, docking and the clock that everything else hangs from.
 import * as THREE from '../vendor/three.module.js';
 import { createEngine } from './engine.js';
-import { createSky } from './sky.js';
+import { createSky, VOID } from './sky.js';
 import { createBird } from './bird.js';
 import { GEMS } from './gems.js';
 import { STONES, TOUR, byId } from './content.js';
@@ -39,7 +39,7 @@ async function island(s, group) {
     return { palette: mod.palette, ...(await mod.create({ ...ctx, group, root: group })) };
   } catch (e) {
     console.error(`The ${s.id} island did not load.`, e); group.clear(); const c = GEMS[s.id].css; group.add(mesh(new THREE.CylinderGeometry(34, 20, 9, 9), paper(c)));
-    return { palette: { bloom: .3, top: '#200411', mid: '#8b1033', low: '#f3a05c', fog: '#5a0f25', sun: '#ffd7a4', key: 2.5, hemi: '#ffb29a', ground: '#4a0d20', stars: .7, band: .55 }, gemAt: V(0, 26, 0) };
+    return { palette: { bloom: .3 }, gemAt: V(0, 26, 0) };
   }
 }
 async function build() {
@@ -53,7 +53,7 @@ async function build() {
     }
     worlds[s.id] = w; S.worlds.push(w); ui.loaded(s.id, ++i / STONES.length); await wait();
   }
-  ctx.worlds = worlds; ctx.f = f; ctx.chart = chart; ctx.tour = tour; ctx.wonders = createWonders(ctx); ctx.setting = createSetting(ctx); ctx.gates = createGates(ctx); ctx.deep = createDeep(ctx); ctx.deep.lamps.value = sky.hour.lamps;
+  ctx.worlds = worlds; ctx.f = f; ctx.chart = chart; ctx.tour = tour; ctx.wonders = createWonders(ctx); ctx.setting = createSetting(ctx); ctx.gates = createGates(ctx); ctx.deep = createDeep(ctx);
 }
 
 // ---- input ----------------------------------------------------------------
@@ -221,7 +221,7 @@ function moveCamera(dt) {
     } else fov = o.fov ?? 50;
     if (ui.panelOpen()) wide ? sx = (H <= 520 ? Math.min(400, W * .44) : Math.min(430, W * .36)) / 2 : sy = H * .22;
   } else if (S.mode === 'intro' || S.mode === 'boot') {
-    const a = S.t * .06 + .35; cam.pos.set(Math.sin(a) * 96, 6 + Math.sin(S.t * .2) * 4, Math.cos(a) * 96); m4.lookAt(cam.pos, V(0, wide ? 5 : 16, 0), UP); cam.q.setFromRotationMatrix(m4); fov = 50; if (wide) sx = -W * .17; else sy = -H * .02;
+    const a = S.t * .06 + .35, R = wide ? 96 : 196; cam.pos.set(Math.sin(a) * R, (wide ? 6 : 26) + Math.sin(S.t * .2) * 4, Math.cos(a) * R); m4.lookAt(cam.pos, V(0, wide ? 5 : 16, 0), UP); cam.q.setFromRotationMatrix(m4); fov = 50; if (wide) sx = -W * .17; else sy = H * .32; // upright phones: the stone sits above the words
   } else if (S.mode === 'map') {
     chartCam.vt *= Math.exp(-5 * dt); chartCam.theta += chartCam.vt * (1 - Math.exp(-5 * dt)) + (ptr.down || reduced() ? 0 : dt * .022); const asp = W / H, D = (asp < 1 ? 1160 / Math.pow(asp, .62) : 1260) * chartCam.z; fov = asp < 1 ? 58 : 44; sy = asp < 1 ? H * .1 : H * .045; if (wide) sx = 90;
     cam.pos.setFromSphericalCoords(D, chartCam.phi, chartCam.theta); m4.lookAt(cam.pos, V(0, -10, 0), UP); cam.q.setFromRotationMatrix(m4);
@@ -236,7 +236,7 @@ function moveCamera(dt) {
   camera.fov = cam.fov; camera.setViewOffset(W, H, Math.round(cam.shift), Math.round(cam.sy), W, H); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 }
 
-const focus = V(), CHART = { bloom: .5, haze: .13, top: '#12020b', mid: '#26060f', low: '#4a0c1c', fog: '#2a0710', sun: '#ffe2b4', key: 2.6, hemi: '#ffc9ae', ground: '#5a1526', stars: .7, band: .9 };
+const focus = V(), CHART = { bloom: .5, haze: .13, top: '#06133a', mid: '#0b2a5e', acc: '#124a78', low: '#1c7388', fog: '#0a234f', sun: '#ffe2b4', key: 2.6, hemi: '#cfe2ff', ground: '#1a3a70', stars: .7, band: .9 };
 S.step = dt => {
   S.t += dt; G.uTime.value = S.t; S.speed = f.speed;
   if (S.mode === 'fly') fly(dt); else if (S.mode === 'dock') perch(dt); else if (S.mode === 'map') bird.update(dt, { speed: 0, calm: true });
@@ -251,12 +251,13 @@ S.step = dt => {
       w.gem.visible = w.halo.visible = on; const got = S.found.has(w.id); w.gem.rotation.y = S.t * .5; w.gem.position.y = w.pos.y + w.gemBase.y + Math.sin(S.t * .9 + w.pos.x) * 1.2; w.halo.position.copy(w.gem.position); w.halo.material.opacity = damp(w.halo.material.opacity, got ? .22 : .5 + Math.sin(S.t * 2) * .1, 2, dt); }
   }
   focus.copy(best && bd < 280 ? best.pos : bird.root.position); G.uSunDir.value.copy(V(0, 30, 0).sub(camera.position)).normalize();
-  if (S.mode === 'intro' || (best?.id === 'ruby' && bd < 160)) G.uSunDir.value.set(.35, .45, -.8).normalize(); if (S.mode === 'map') G.uSunDir.value.set(.2, 1, .1).normalize();
-  sky.update(dt, camera, S.worlds, S.snap, focus, S.mode === 'map' ? [CHART, 60] : ctx.deep?.under ? [ABYSS, 14] : null); ctx.wonders?.update(S.t, dt); ctx.setting?.update(S.t, dt); ctx.gates?.update(S.t, dt); ctx.deep?.update(S.t, dt);
+  if (S.mode === 'intro' || S.at === 'ruby' || (best?.id === 'ruby' && bd < 160)) G.uSunDir.value.set(.35, .45, -.8).normalize(); if (S.mode === 'map') G.uSunDir.value.set(.2, 1, .1).normalize();
+  sky.update(dt, camera, S.worlds, S.snap, focus, S.mode === 'map' ? [CHART, 60] : ctx.deep?.under ? [ABYSS, 14] : S.mode === 'intro' ? [VOID, 5] : null, S.mode === 'intro' ? 3 : 1); if (ctx.deep) ctx.deep.lamps.value = sky.cur.lamps; ctx.wonders?.update(S.t, dt); ctx.setting?.update(S.t, dt); ctx.gates?.update(S.t, dt); ctx.deep?.update(S.t, dt);
   eng.bloom.strength = sky.cur.bloom * (S.dim ?? 1); document.body.classList.toggle('light', sky.cur.fog.r + sky.cur.fog.g + sky.cur.fog.b > 1.15);
   const g = eng.grade; g.uSpeed.value = damp(g.uSpeed.value, S.mode === 'fly' && !reduced() ? smooth(55, 150, f.speed) * .85 : 0, 3, dt); g.uFlash.value = damp(g.uFlash.value, 0, 2.2, dt); g.uIris.value = damp(g.uIris.value, S.iris ?? 1, 2.6, dt); g.uGlass.value = damp(g.uGlass.value, S.glass ?? 0, 3, dt);
-  audio.update(dt, f.speed, S.mode, ui.reading()); ui.update(dt, camera, worlds);
+  audio.update(dt, f.speed, S.mode, ui.reading()); ui.update(dt, camera, worlds); if ((paintT -= dt) < 0) { paintT = .2; ui.paint(VOID.ui); }
 };
+let paintT = 0;
 S.goto = goto; S.chart = chart; S.chartCam = chartCam; S.roll = roll; S.dock = dock; S.eng = eng; S.camera = camera; S.f = f; S.orb = orb; S.cam = cam; S.start = start; S.leave = leave; S.w = worlds; S.bird = bird;
 S.jump = (id, o = {}) => { if (S.mode === 'dock') undock(); ui.intro(false); const w = worlds[id]; bird.root.position.copy(w.pos).add(w.view.target).add(V(w.r, 16, 0)); dock(id); Object.assign(orb, o); cam.k = 1; S.snap = true; S.step(.016); S.snap = false; };
 

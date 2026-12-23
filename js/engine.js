@@ -8,7 +8,7 @@ import { OutputPass } from '../vendor/jsm/postprocessing/OutputPass.js';
 import { G, C, NOISE } from './kit.js';
 
 const Grade = {
-  uniforms: { tDiffuse: { value: null }, uTime: G.uTime, uSpeed: { value: 0 }, uFlash: { value: 0 }, uFlashCol: { value: C('#ff2b52') }, uIris: { value: 1 }, uIrisCol: { value: C('#12020a') }, uAsp: { value: 1.6 }, uGlass: { value: 0 }, uCalm: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uTime: G.uTime, uSpeed: { value: 0 }, uFlash: { value: 0 }, uFlashCol: { value: C('#ffd29a') }, uIris: { value: 1 }, uIrisCol: { value: C('#08183b') }, uAsp: { value: 1.6 }, uGlass: { value: 0 }, uCalm: { value: 0 } },
   vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader: `varying vec2 vUv;uniform sampler2D tDiffuse;uniform float uTime,uSpeed,uFlash,uIris,uAsp,uGlass,uCalm;uniform vec3 uFlashCol,uIrisCol;${NOISE}
   void main(){
@@ -24,7 +24,7 @@ const Grade = {
     // iris in the outline of a cut gem
     vec2 q=c*vec2(uAsp,1.);float a=atan(q.y,q.x),s=6.2831/8.;float d=length(q)*cos(mod(a,s)-s*.5);
     float ir=uIris*1.35;float m=smoothstep(ir,ir-.006,d);col=mix(uIrisCol,col,m);
-    col+=vec3(1.,.55,.4)*(smoothstep(.02,.0,abs(d-ir))*step(.002,uIris)*step(uIris,.985));
+    col+=vec3(1.,.8,.5)*(smoothstep(.02,.0,abs(d-ir))*step(.002,uIris)*step(uIris,.985));
     gl_FragColor=vec4(col,1.);}`
 };
 
@@ -34,7 +34,7 @@ export function createEngine(canvas) {
   let tier = small || touch ? 1 : 2;                       // 0 light, 1 balanced, 2 full
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#3a0716', G.uFogDensity.value);
+  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#174072', G.uFogDensity.value);
   const camera = new THREE.PerspectiveCamera(55, 1, .3, 2600);
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: tier > 1 ? 4 : 0 });
   const composer = new EffectComposer(renderer, rt);

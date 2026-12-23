@@ -22,15 +22,15 @@ export async function create({ group, S, audio }) {
      vec3 wp=base+tu*q.x+n*(q.y+lift)+tv*q.z;vN=normalize(mat3(modelMatrix)*(tu*nn.x+n*nn.y+tv*nn.z));vS=normal.y;vF=flip;vR=rnd;vL=position;
      vec4 mv=modelViewMatrix*vec4(wp,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `varying vec3 vN,vL;varying float vS,vD,vF,vR;uniform vec3 uKey;uniform float uHeat;${NOISE}${FOG_FRAG}
-    void main(){vec3 up=vec3(.985,.955,.91),dn=vec3(.055,.04,.055);vec3 c=vS>.5?up:vS<-.5?dn:vec3(.72,.03,.10);
-     float e=max(abs(vL.x),abs(vL.z))*2.;if(abs(vS)>.5){c=mix(c,vS>.5?vec3(.82,.74,.68):vec3(.35,.04,.09),smoothstep(.86,.95,e)*.8);} c*=.93+.14*vR;
+    void main(){vec3 up=vec3(.985,.955,.91),dn=vec3(.04,.06,.19);vec3 c=vS>.5?up:vS<-.5?dn:vec3(.95,.34,.38);
+     float e=max(abs(vL.x),abs(vL.z))*2.;if(abs(vS)>.5){c=mix(c,vS>.5?vec3(.82,.74,.68):vec3(.16,.24,.5),smoothstep(.86,.95,e)*.8);} c*=.93+.14*vR;
      float d=dot(normalize(vN),uKey);c*=mix(vec3(.42,.48,.56),vec3(1.12,1.07,1.),smoothstep(-.5,.95,d));
      gl_FragColor=vec4(fogged(c,vD),1.);
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
     }` })); m.frustumCulled = false; tilt.add(m);
   // crystal shards hanging about, cut paper too
-  const r = rng(8), sh = []; for (let i = 0; i < 34; i++) { const a = r() * TAU, q = 52 + r() * 24, s = mesh(new THREE.OctahedronGeometry(1 + r() * 2.2), paper(['#ffffff', '#d3123c', '#1a1216', '#bfcdd2'][i % 4]), Math.cos(a) * q, (r() - .5) * 56, Math.sin(a) * q); s.scale.y = 1.8; s.userData = { a, q, v: .02 + r() * .05 }; group.add(s); sh.push(s); }
+  const r = rng(8), sh = []; for (let i = 0; i < 34; i++) { const a = r() * TAU, q = 52 + r() * 24, s = mesh(new THREE.OctahedronGeometry(1 + r() * 2.2), paper(['#ffffff', '#ff8078', '#1c2a62', '#9fd0d8'][i % 4]), Math.cos(a) * q, (r() - .5) * 56, Math.sin(a) * q); s.scale.y = 1.8; s.userData = { a, q, v: .02 + r() * .05 }; group.add(s); sh.push(s); }
 
   let T = 2.27, target = 2.27, acc = 0, M = 0, E = 0, painting = 0, flat = false; const table = {}; const o = V(), dir = V(), inv = new THREE.Matrix4();
   function sweep(n) { const p4 = Math.exp(-4 / T), p8 = Math.exp(-8 / T); for (let k = 0; k < n; k++) { const i = Math.random() * N | 0, x = i % NU, y = i / NU | 0, s = spin[i], h = spin[y * NU + (x + 1) % NU] + spin[y * NU + (x + NU - 1) % NU] + spin[((y + 1) % NV) * NU + x] + spin[((y + NV - 1) % NV) * NU + x], d = s * h; if (d <= 0 || Math.random() < (d === 2 ? p4 : p8)) spin[i] = -s; } }

@@ -16,11 +16,12 @@ export const C = c => new THREE.Color(c);
 // One set of uniforms every custom shader shares.
 export const G = {
   uTime: { value: 0 },
-  uFogColor: { value: C('#3a0716') },
+  uFogColor: { value: C('#174072') },
   uFogDensity: { value: .0019 },
-  uSkyTop: { value: C('#2a0512') },
-  uSkyMid: { value: C('#8d1230') },
-  uSkyLow: { value: C('#f0a45a') },
+  uSkyTop: { value: C('#0f2f6e') },
+  uSkyMid: { value: C('#5f86cf') },
+  uSkyAcc: { value: C('#ff9db4') },
+  uSkyLow: { value: C('#ffdc9a') },
   uSunDir: { value: V(0, .4, -1).normalize() },
   uSunCol: { value: C('#ffd9a0') },
   uPix: { value: 1 },

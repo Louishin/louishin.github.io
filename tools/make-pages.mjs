@@ -7,7 +7,7 @@ const SITE = 'https://manikatlantis.github.io/', out = new URL('../', import.met
 const CSP = `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const link = ([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)}</a>`, list = a => a.map(x => `<li>${x}</li>`).join('');
-const icon = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 3h12l7 9-13 17L3 12z' fill='%23d3123c'/%3E%3C/svg%3E">`;
+const icon = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 3h12l7 9-13 17L3 12z' fill='%23ff6f9c'/%3E%3Cpath d='M3 12h26L16 29z' fill='%23ffae4a'/%3E%3Cpath d='M10 3h12l-6 9z' fill='%23ffb3c9'/%3E%3C/svg%3E">`;
 const head = (title, about, extra = '') => `<!DOCTYPE html>
 <html lang="en">
 <head>

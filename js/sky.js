@@ -1,24 +1,36 @@
 // The sky is stacked sheets of torn paper, lit from behind. Its colours are
 // mixed from whichever worlds are close, so travelling changes the weather.
 import * as THREE from '../vendor/three.module.js';
-import { G, C, V, shader, NOISE, rng, damp } from './kit.js';
+import { G, C, V, shader, NOISE, rng, damp, smooth } from './kit.js';
 
-export const VOID = { top: '#1d0410', mid: '#6d0d2a', low: '#e98a4e', fog: '#4a0c1f', sun: '#ffd2a0', key: 2.1, hemi: '#ff9e86', ground: '#3b0a1c', stars: .8, band: .5, bloom: .45, haze: 1 };
-// The void keeps the visitor's own hours.
-const HOURS = {
-  night: { top: '#0a0420', mid: '#430b3c', low: '#c04a3e', fog: '#2c0826', stars: 1.7, key: 1.75, hemi: '#e08a9e' }, dawn: { top: '#33103f', mid: '#b32b58', low: '#ffc48c', fog: '#6a1c3c', stars: .6 },
-  day: { top: '#6e0c2c', mid: '#cc3148', low: '#ffd29a', fog: '#862a3a', stars: .15, key: 2.6, sun: '#ffeccc' }, dusk: {},
-};
+// Four skies, one after another. The visitor's own clock picks where it starts, and
+// then the light keeps moving, so nobody ever sees the same colours twice.
+//   top, mid, acc, low: the sheets of paper from the highest to the horizon
+//   stone: the two colours that run through the ruby      ui: ink behind the words, and the accent
+const DAY = [
+  { at: 6, lamps: .9, top: '#2b63b5', mid: '#8f9fe6', acc: '#ff9db4', low: '#ffdc9a', fog: '#a98fc9', sun: '#ffe2bd', hemi: '#ffdbe4', ground: '#40508f', stars: .3, key: 2.4, band: .45, stone: ['#ff7cc0', '#ffc65e'], ui: ['#14265c', '#ffd2a6'] },
+  { at: 12, lamps: .5, top: '#0f62b4', mid: '#2fb0cf', acc: '#96e2cf', low: '#fff0bf', fog: '#78c6d4', sun: '#fff2d2', hemi: '#dcfaff', ground: '#23718a', stars: .05, key: 2.75, band: .4, stone: ['#ff6aa6', '#a58aff'], ui: ['#0a2f57', '#ffe08c'] },
+  { at: 18, lamps: 1.15, top: '#1c3385', mid: '#b2589f', acc: '#ff8468', low: '#ffcb62', fog: '#9a5c9c', sun: '#ffd59a', hemi: '#ffc6b6', ground: '#3b3182', stars: .55, key: 2.4, band: .5, stone: ['#ff74cc', '#ffb84e'], ui: ['#1a1f58', '#ffc873'] },
+  { at: 23, lamps: 1.5, top: '#061238', mid: '#143f86', acc: '#1f97a3', low: '#96e8b4', fog: '#174072', sun: '#d6e8ff', hemi: '#a3c9ff', ground: '#14225a', stars: 1.7, key: 1.75, band: .55, stone: ['#c07bff', '#ff6f9f'], ui: ['#08183b', '#a8f0cf'] },
+].map(p => { for (const k of ['top', 'mid', 'acc', 'low', 'fog', 'sun', 'hemi', 'ground']) p[k] = C(p[k]); p.stone = p.stone.map(C); p.ui = p.ui.map(C); return p; });
+const COLS = ['top', 'mid', 'acc', 'low', 'fog', 'sun', 'hemi', 'ground'], NUMS = ['key', 'stars', 'band', 'bloom', 'haze', 'lamps', 'lift'];
+// What the open sky looks like right now. Worlds without a colour of their own borrow these.
+export const VOID = { lift: 1, bloom: .42, haze: 1, lamps: 1, key: 2, stars: 1, band: .5, stone: [C('#fff'), C('#fff')], ui: [C('#fff'), C('#fff')] }; for (const k of COLS) VOID[k] = C('#fff');
+function startAt(h) { let i = DAY.length - 1; while (i >= 0 && DAY[i].at > h) i--; if (i < 0) i = DAY.length - 1; const a = DAY[i].at, b = DAY[(i + 1) % DAY.length].at, span = (b - a + 24) % 24; return i + (h - a + 24) % 24 / span * .3; }
+function mix(phase) {
+  const n = DAY.length, i = Math.floor(phase) % n, a = DAY[i], b = DAY[(i + 1) % n], f = smooth(.3, 1, phase - Math.floor(phase));
+  for (const k of COLS) VOID[k].copy(a[k]).lerp(b[k], f); for (const k of ['stars', 'key', 'band', 'lamps']) VOID[k] = a[k] + (b[k] - a[k]) * f;
+  for (const j of [0, 1]) { VOID.stone[j].copy(a.stone[j]).lerp(b.stone[j], f); VOID.ui[j].copy(a.ui[j]).lerp(b.ui[j], f); }
+}
 export function createSky(scene) {
-  const H = +(new URLSearchParams(location.search).get('hour') ?? new Date().getHours()), part = H < 5 || H >= 20 ? 'night' : H < 9 ? 'dawn' : H < 17 ? 'day' : 'dusk'; Object.assign(VOID, HOURS[part]);
-  const hour = { part, lamps: { night: 1.5, dawn: .9, day: .6, dusk: 1.15 }[part], tint: HOURS[part] };
-  const u = { uStars: { value: 1 }, uBand: { value: .5 }, uBloomSky: { value: 0 } };
+  const q = new URLSearchParams(location.search).get('hour'), now = new Date(); let phase = startAt(q === null || isNaN(+q) ? now.getHours() + now.getMinutes() / 60 : ((+q % 24) + 24) % 24); mix(phase);
+  const u = { uLift: { value: 0 }, uStars: { value: 1 }, uBand: { value: .5 }, uBloomSky: { value: 0 } };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1900, 48, 32), shader({
     side: THREE.BackSide, depthWrite: false, depthTest: false,
-    uniforms: { ...u, uSkyTop: G.uSkyTop, uSkyMid: G.uSkyMid, uSkyLow: G.uSkyLow, uSunDir: G.uSunDir, uSunCol: G.uSunCol },
+    uniforms: { ...u, uSkyTop: G.uSkyTop, uSkyMid: G.uSkyMid, uSkyAcc: G.uSkyAcc, uSkyLow: G.uSkyLow, uSunDir: G.uSunDir, uSunCol: G.uSunCol },
     vertexShader: `varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 vP;uniform vec3 uSkyTop,uSkyMid,uSkyLow,uSunDir,uSunCol,uFogColor;uniform float uTime,uStars,uBand,uBloomSky;${NOISE}
-    vec3 ramp(float h){vec3 c=mix(uSkyLow,uSkyMid,smoothstep(0.,.45,h));return mix(c,uSkyTop,smoothstep(.4,1.,h));}
+    fragmentShader: `varying vec3 vP;uniform vec3 uSkyTop,uSkyMid,uSkyAcc,uSkyLow,uSunDir,uSunCol,uFogColor;uniform float uTime,uStars,uBand,uBloomSky,uLift;${NOISE}
+    vec3 ramp(float h){h=mix(h,(h-.3)/.68,uLift);vec3 c=mix(uSkyLow,uSkyAcc,smoothstep(.02,.27,h));c=mix(c,uSkyMid,smoothstep(.24,.5,h));return mix(c,uSkyTop,smoothstep(.46,.95,h));}
     void main(){vec3 d=normalize(vP);
       float n=fbm(vec3(d.x*1.6,d.y*2.6,d.z*1.6)+vec3(uTime*.004,0.,uTime*.006));
       float h=d.y*.62+.5+(n-.47)*1.05;           // height, pushed around by folds
@@ -29,7 +41,7 @@ export function createSky(scene) {
       c*=mix(.52,1.,mix(1.,sh,uBand+.35));
       c+=c*.5*smoothstep(1.-w*2.5,1.,f)*smoothstep(.5,.1,w); // lit torn edge
       c*=.94+.12*vnoise(d*260.);                  // pulp
-      float s=max(0.,dot(d,uSunDir));c+=uSunCol*(pow(s,9.)*.22+pow(s,120.)*.5);
+      float s=max(0.,dot(d,uSunDir));c+=uSunCol*(pow(s,9.)*.22+pow(s,120.)*.5)*(1.-.6*uLift);
       // pinholes with light behind them
       vec3 g=d*150.;vec3 id=floor(g);float r=h31(id);vec3 o=fract(g)-.5;float st=smoothstep(.16,.02,length(o))*step(.988,r);
       c+=vec3(1.,.9,.75)*st*uStars*smoothstep(.42,.9,h)*(1.6+sin(uTime*(1.+r*2.)+r*90.));
@@ -52,18 +64,22 @@ export function createSky(scene) {
     }` })); dust.frustumCulled = false; scene.add(dust);
 
   const key = new THREE.DirectionalLight('#fff', 2); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); const sc = key.shadow.camera; sc.left = sc.bottom = -78; sc.right = sc.top = 78; sc.near = 20; sc.far = 420; key.shadow.bias = -.0006; key.shadow.normalBias = .35;
-  const hemi = new THREE.HemisphereLight('#fff', '#400', 1.1); scene.add(key, key.target, hemi);
+  const hemi = new THREE.HemisphereLight('#fff', '#224', 1.1); scene.add(key, key.target, hemi);
 
-  const cur = {}; for (const k of ['top', 'mid', 'low', 'fog', 'sun', 'hemi', 'ground']) cur[k] = C(VOID[k]); for (const k of ['key', 'stars', 'band', 'bloom', 'haze']) cur[k] = VOID[k];
-  const tgt = C('#000'), tmp = C('#000'); const cache = new Map(); const col = c => { if (!cache.has(c)) cache.set(c, C(c)); return cache.get(c); };
+  const cur = {}; for (const k of COLS) cur[k] = VOID[k].clone(); for (const k of NUMS) cur[k] = VOID[k];
+  const tgt = C('#000'), tmp = C('#000'); const cache = new Map(); const col = c => { if (c.isColor) return c; if (!cache.has(c)) cache.set(c, C(c)); return cache.get(c); };
+  // A palette without an accent gets the halfway colour, which is what it always looked like.
+  const accent = p => p.acc || (p.acc = C(p.mid).lerp(C(p.low), .5));
   let burst = 0;
   return {
-    hour, cur, dome, dust, key, hemi, u, burst(v) { burst = v; },
-    update(dt, cam, worlds, snap, focus, extra) {
+    cur, dome, dust, key, hemi, u, burst(v) { burst = v; },
+    get phase() { return phase; }, set phase(v) { phase = v; mix(v); },
+    update(dt, cam, worlds, snap, focus, extra, pace = 1) {
+      phase = (phase + dt * pace / 46) % DAY.length; mix(phase);
       let sum = .1; const ws = [[VOID, .1]]; if (extra) { ws.push(extra); sum += extra[1]; } for (const w of worlds) { const d = cam.position.distanceTo(w.pos), a = Math.exp(-Math.pow(d / 175, 2)); if (a > .01) { ws.push([w.palette, a]); sum += a; } }
-      for (const k in cur) if (cur[k].isColor) { tgt.setRGB(0, 0, 0); for (const [p, a] of ws) { tmp.copy(col(p[k] || VOID[k])); tgt.r += tmp.r * a / sum; tgt.g += tmp.g * a / sum; tgt.b += tmp.b * a / sum; } cur[k].lerp(tgt, snap ? 1 : 1 - Math.exp(-2.2 * dt)); } else { let v = 0; for (const [p, a] of ws) v += (p[k] ?? VOID[k]) * a / sum; cur[k] = snap ? v : damp(cur[k], v, 2.2, dt); }
-      G.uSkyTop.value.copy(cur.top); G.uSkyMid.value.copy(cur.mid); G.uSkyLow.value.copy(cur.low); G.uFogColor.value.copy(cur.fog); scene.fog.color.copy(cur.fog); G.uFogDensity.value = scene.fog.density = .0019 * cur.haze; G.uSunCol.value.copy(cur.sun);
-      u.uStars.value = cur.stars; u.uBand.value = cur.band; burst = damp(burst, 0, .5, dt); u.uBloomSky.value = burst;
+      for (const k in cur) if (cur[k].isColor) { tgt.setRGB(0, 0, 0); for (const [p, a] of ws) { tmp.copy(col(k === 'acc' && p.mid ? accent(p) : p[k] || VOID[k])); tgt.r += tmp.r * a / sum; tgt.g += tmp.g * a / sum; tgt.b += tmp.b * a / sum; } cur[k].lerp(tgt, snap ? 1 : 1 - Math.exp(-2.2 * dt)); } else { let v = 0; for (const [p, a] of ws) v += (p[k] ?? (k === 'lift' && p.mid ? 0 : VOID[k])) * a / sum; cur[k] = snap ? v : damp(cur[k], v, 2.2, dt); }
+      G.uSkyTop.value.copy(cur.top); G.uSkyMid.value.copy(cur.mid); G.uSkyAcc.value.copy(cur.acc); G.uSkyLow.value.copy(cur.low); G.uFogColor.value.copy(cur.fog); scene.fog.color.copy(cur.fog); G.uFogDensity.value = scene.fog.density = .0019 * cur.haze; G.uSunCol.value.copy(cur.sun);
+      u.uStars.value = cur.stars; u.uLift.value = cur.lift; u.uBand.value = cur.band; burst = damp(burst, 0, .5, dt); u.uBloomSky.value = burst;
       key.color.copy(cur.sun); key.intensity = cur.key; hemi.color.copy(cur.hemi); hemi.groundColor.copy(cur.ground);
       dome.position.copy(cam.position); dust.material.uniforms.uCam.value.copy(cam.position);
       key.target.position.copy(focus); key.position.copy(focus).add(V(70, 150, 95));
