@@ -18,7 +18,7 @@ export function createAudio() {
   }
   function level(secs) { // nothing plays while the page is in the background
     if (!ac) return; const t = ac.currentTime, play = on && !document.hidden; clearTimeout(sleep); if (play && ac.state !== 'running') ac.resume()?.catch?.(() => { });
-    for (const [g, full] of [[master.gain, .9], [voiceG.gain, .85]]) { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(play ? full : 0, t + (g === voiceG.gain ? Math.min(secs, .3) : secs)); } if (!play) sleep = setTimeout(() => ac.suspend?.()?.catch?.(() => { }), secs * 1000 + 250);
+    for (const [g, full] of [[master.gain, .9], [voiceG.gain, .68]]) { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(play ? full : 0, t + (g === voiceG.gain ? Math.min(secs, .3) : secs)); } if (!play) sleep = setTimeout(() => ac.suspend?.()?.catch?.(() => { }), secs * 1000 + 250);
   }
   document.addEventListener('visibilitychange', () => level(document.hidden ? .25 : 1));
   // phones can take the sound away for a call; the next touch brings it back

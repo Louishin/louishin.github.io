@@ -8,9 +8,9 @@ import { G, C, V, shader, NOISE, rng, damp, smooth } from './kit.js';
 //   top, mid, acc, low: the sheets of paper from the highest to the horizon
 //   stone: the two colours that run through the ruby      ui: ink behind the words, and the accent
 const DAY = [
-  { at: 6, lamps: .9, top: '#2b63b5', mid: '#8f9fe6', acc: '#ff9db4', low: '#ffdc9a', fog: '#a98fc9', sun: '#ffe2bd', hemi: '#ffdbe4', ground: '#40508f', stars: .3, key: 2.4, band: .45, stone: ['#ff7cc0', '#ffc65e'], ui: ['#14265c', '#ffd2a6'] },
+  { at: 6, lamps: .9, top: '#2b63b5', mid: '#8f9fe6', acc: '#ff9db4', low: '#ffdc9a', fog: '#a98fc9', sun: '#ffe2bd', hemi: '#ffdbe4', ground: '#40508f', stars: .3, key: 2.4, band: .45, stone: ['#ff9ad8', '#8cc4ff'], ui: ['#14265c', '#ffd2a6'] },
   { at: 12, lamps: .5, top: '#0f62b4', mid: '#2fb0cf', acc: '#96e2cf', low: '#fff0bf', fog: '#78c6d4', sun: '#fff2d2', hemi: '#dcfaff', ground: '#23718a', stars: .05, key: 2.75, band: .4, stone: ['#ff6aa6', '#a58aff'], ui: ['#0a2f57', '#ffe08c'] },
-  { at: 18, lamps: 1.15, top: '#1c3385', mid: '#b2589f', acc: '#ff8468', low: '#ffcb62', fog: '#9a5c9c', sun: '#ffd59a', hemi: '#ffc6b6', ground: '#3b3182', stars: .55, key: 2.4, band: .5, stone: ['#ff74cc', '#ffb84e'], ui: ['#1a1f58', '#ffc873'] },
+  { at: 18, lamps: 1.15, top: '#1c3385', mid: '#b2589f', acc: '#ff8468', low: '#ffcb62', fog: '#9a5c9c', sun: '#ffd59a', hemi: '#ffc6b6', ground: '#3b3182', stars: .55, key: 2.4, band: .5, stone: ['#ff86dc', '#8f97ff'], ui: ['#1a1f58', '#ffc873'] },
   { at: 23, lamps: 1.5, top: '#061238', mid: '#143f86', acc: '#1f97a3', low: '#96e8b4', fog: '#174072', sun: '#d6e8ff', hemi: '#a3c9ff', ground: '#14225a', stars: 1.7, key: 1.75, band: .55, stone: ['#c07bff', '#ff6f9f'], ui: ['#08183b', '#a8f0cf'] },
 ].map(p => { for (const k of ['top', 'mid', 'acc', 'low', 'fog', 'sun', 'hemi', 'ground']) p[k] = C(p[k]); p.stone = p.stone.map(C); p.ui = p.ui.map(C); return p; });
 const COLS = ['top', 'mid', 'acc', 'low', 'fog', 'sun', 'hemi', 'ground'], NUMS = ['key', 'stars', 'band', 'bloom', 'haze', 'lamps', 'lift'];

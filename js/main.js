@@ -258,7 +258,7 @@ S.step = dt => {
   sky.update(dt, camera, S.worlds, S.snap, focus, S.mode === 'map' ? [CHART, 60] : ctx.deep?.under ? [ABYSS, 14] : S.mode === 'intro' ? [VOID, 5] : null, S.mode === 'intro' ? 3 : 1); if (ctx.deep) ctx.deep.lamps.value = sky.cur.lamps; ctx.wonders?.update(S.t, dt); ctx.setting?.update(S.t, dt); ctx.gates?.update(S.t, dt); ctx.deep?.update(S.t, dt);
   eng.bloom.strength = sky.cur.bloom * (S.dim ?? 1); document.body.classList.toggle('light', sky.cur.fog.r + sky.cur.fog.g + sky.cur.fog.b > 1.15);
   const g = eng.grade; g.uSpeed.value = damp(g.uSpeed.value, S.mode === 'fly' && !reduced() ? smooth(55, 150, f.speed) * .85 : 0, 3, dt); g.uFlash.value = damp(g.uFlash.value, 0, 2.2, dt); g.uIris.value = damp(g.uIris.value, S.iris ?? 1, 2.6, dt); g.uGlass.value = damp(g.uGlass.value, S.glass ?? 0, 3, dt);
-  ctx.guide?.update(dt); audio.update(dt, f.speed, S.mode, ctx.guide?.talking ? .3 : ui.reading() ? .4 : 1); ui.update(dt, camera, worlds); if ((paintT -= dt) < 0) { paintT = .2; ui.paint(VOID.ui); }
+  ctx.guide?.update(dt); audio.update(dt, f.speed, S.mode, ctx.guide?.talking ? .42 : ui.reading() ? .4 : 1); ui.update(dt, camera, worlds); if ((paintT -= dt) < 0) { paintT = .2; ui.paint(VOID.ui); }
 };
 let paintT = 0;
 S.goto = goto; S.chart = chart; S.chartCam = chartCam; S.roll = roll; S.dock = dock; S.eng = eng; S.camera = camera; S.f = f; S.orb = orb; S.cam = cam; S.start = start; S.leave = leave; S.w = worlds; S.bird = bird;
