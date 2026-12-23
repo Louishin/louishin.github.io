@@ -9,7 +9,7 @@ My website: https://manikatlantis.github.io. A small 3D world in which every isl
 - Words, facts and links: `js/content.js`. Afterwards run `node tools/make-pages.mjs`, which writes the plain pages (`resume.html`, `404.html`) from the same words.
 - One file per island: `js/worlds/`. Flight, visits and the guided tour: `js/main.js`. Buttons, panels, letter and résumé: `js/ui.js`.
 - The view from above: `js/setting.js`. The sea: `js/deep.js`. Lanterns, the great fish and the ending: `js/wonders.js`. Music and sound effects, all of them made in code: `js/audio.js`.
-- The figure: `js/me.js` builds it, with the shape of the face in `data/face.json`, measured from photos of me. `js/guide.js` decides where it sits, how it moves and when it speaks.
+- The figure: head and collar are a picture of my own character, laid over a real 3D surface; the rest of the body is modelled in the same style. `js/me.js` builds it from `data/me.json`, `me.bin` (shapes), `me.webp` and `me-edge.png` (picture and outlines). `js/guide.js` decides where it sits, how it moves and when it speaks.
 - What it says: one recording per project in `voice/`. To change a line, record it again and run `python3 tools/make-voice.py FOLDER`, which also sets the captions and the lip movements.
 - `js/plain.js` runs without the 3D part and offers the résumé if that part cannot load.
 - `?hour=6` (0 to 23) shows the sky at another time of day.
