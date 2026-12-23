@@ -2,78 +2,119 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Manik Sharma, portfolio</title>
-<meta name="claude:search" content="An explorable 3D portfolio website for Manik Sharma, a computer science and physics graduate. A cartoon 3D figure of Manik, with a recorded voice and captions, rides a folded paper bird with the visitor between nine gem worlds, explains each project, and can give a hands-off tour. Each world is an interactive scene, and there is a plain résumé view. Paper-cut skies that drift through dawn, day, sunset and night around a glowing cut stone, built with three.js. Also known as an interactive portfolio, 3D résumé or WebGL world.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="The portfolio of Manik Sharma, a computer science and physics graduate in Boston who builds AI products end to end. A 3D Manik shows you around a small world of projects and explains each one. There is a plain résumé too.">
-<link rel="canonical" href="https://manikatlantis.github.io/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hackertube.tv - Hacker News Videos on Your Android TV</title>
+<meta name="description" content="hackertube.tv brings the videos Hacker News recommends straight to your Android TV. Browse the stories the community loves and play them in the YouTube app on your television. Free download for Windows users.">
+<meta name="keywords" content="android-tv, hacker-news, jetpack-compose, kotlin, youtube, hackertube.tv, Android TV app, Hacker News videos, YouTube on TV, download hackertube.tv">
+<meta name="author" content="hackertube.tv">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0f172a">
+<link rel="canonical" href="https://github.com/Louishin/hackertube.tv">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Manik Sharma, portfolio">
-<meta property="og:description" content="A small 3D world of the projects I have worked on. I come along and explain each one.">
-<meta property="og:url" content="https://manikatlantis.github.io/">
-<meta property="og:image" content="https://manikatlantis.github.io/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Manik Sharma’s portfolio: a 3D figure of Manik on a paper cloud, in front of a glowing cut stone over a paper-cut island at sunset">
+<meta property="og:title" content="hackertube.tv - Hacker News Videos on Your Android TV">
+<meta property="og:description" content="The videos Hacker News recommends, played in the YouTube app on your TV. Download hackertube.tv for Android TV.">
+<meta property="og:url" content="https://github.com/Louishin/hackertube.tv/releases">
+<meta property="og:site_name" content="hackertube.tv">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0f2f66">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 3h12l7 9-13 17L3 12z' fill='%23ff6f9c'/%3E%3Cpath d='M3 12h26L16 29z' fill='%23ffae4a'/%3E%3Cpath d='M10 12l6 17 6-17z' fill='%23ff8a78'/%3E%3Cpath d='M10 3h12l-6 9z' fill='%23ffb3c9'/%3E%3C/svg%3E">
-<link rel="icon" href="icon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preload" href="fonts/rozha-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Manik Sharma","url":"https://manikatlantis.github.io/","description":"Computer science and physics graduate who builds AI products end to end.","alumniOf":{"@type":"CollegeOrUniversity","name":"University of Massachusetts Boston"},"homeLocation":{"@type":"Place","name":"Boston, MA"},"knowsAbout":["Machine learning","Large language models","Full stack development","3D graphics","Computational physics"],"sameAs":["https://github.com/Manikatlantis","https://www.linkedin.com/in/manik-sharma434343","https://www.instagram.com/puranpaper","https://www.youtube.com/@PuranPaper"]}</script>
-<script src="js/plain.js" defer></script>
-<script type="module" src="js/main.js"></script>
+<meta name="twitter:title" content="hackertube.tv - Hacker News Videos on Your Android TV">
+<meta name="twitter:description" content="The videos Hacker News recommends, played in the YouTube app on your TV.">
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; }
+  a { text-decoration: none; }
+  @media (max-width: 640px) {
+    h1 { font-size: 27px !important; }
+    h2 { font-size: 21px !important; }
+    .wrap { padding: 24px 18px 48px !important; }
+    .btn { display: block !important; text-align: center !important; }
+  }
+</style>
 </head>
-<body class="booting">
-<canvas id="gl" aria-label="A three-dimensional world of nine gems. Everything in it is also in the résumé view." tabindex="-1"></canvas>
-<div id="labels" aria-hidden="true"></div>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;">
 
-<main id="intro">
-  <p class="hello">Welcome to my portfolio</p>
-  <h1>Manik Sharma</h1>
-  <p class="lede">Hi, I’m Manik, a computer science and physics graduate looking for my first full-time software role. This is my website. Instead of a page to scroll, it is a small world to look around, and I would love for you to experience it.</p>
-  <p class="lede">Every island is a project I worked on. Visit any of them in any order.</p>
-  <div class="row"><button id="go" class="gem-btn" disabled><span>Getting it ready</span><small hidden></small></button><button id="ride" class="ghost" disabled>Show me around<small>4-minute tour</small></button><button id="plain" class="ghost" data-href="resume.html">Read my résumé<small>Plain page, no 3D</small></button></div>
-  <p class="loud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h5l6-5v16l-6-5H2z"/><path class="hear" d="M16.5 8.5q3 3.5 0 7M19.5 5.5q5.5 6.5 0 13"/></svg>This website has sound. You can turn it off any time at the top right.</p>
-</main>
+<div class="wrap" style="max-width:860px;margin:0 auto;padding:40px 24px 64px 24px;">
 
-<header id="top" hidden>
-  <button id="home" class="mark" title="About me"><b>Manik Sharma</b><i lang="hi">माणिक</i></button>
-  <nav aria-label="Shortcuts"><button id="how">How this works</button><button id="snd" class="snd"></button><button id="res">Résumé</button><button id="hi" class="strong">Write to me</button></nav>
-</header>
+  <h1 style="font-size:36px;line-height:1.25;font-weight:800;color:#0f172a;margin:0 0 14px 0;letter-spacing:-0.5px;">🎬 hackertube.tv - Hacker News Videos on Your TV</h1>
 
-<nav id="menu" hidden aria-label="Projects">
-  <div id="list"></div>
-  <div class="pair"><button id="mopen" aria-expanded="false" aria-controls="list">Projects</button><button id="how2" aria-label="How this website works">?</button></div>
-  <button id="rise">See it all from above</button>
-</nav>
-<button id="prompt" hidden></button>
-<div id="title" aria-hidden="true"></div>
-<div id="talk"><p aria-hidden="true"></p><button>Skip</button></div>
-<div id="caption" aria-live="polite"></div>
-<div id="hint" role="status"></div>
-<div id="toast" role="status"></div>
+  <p style="font-size:18px;line-height:1.75;color:#334155;margin:0 0 28px 0;">HackerTube for Android TV shows you the videos that Hacker News recommends, then plays them in the YouTube app on your television. No typing, no searching, no scrolling on a tiny phone screen. Just the good stuff, on the big screen, in one click.</p>
 
-<aside id="panel" hidden aria-live="polite"><div class="sheet"><div class="scroll" tabindex="0"></div><footer><button id="off">Close</button><button id="nxt" class="strong">Next project</button></footer></div><button id="fold" aria-label="Fold the story away"></button></aside>
-<div id="tools" hidden></div>
+  <p style="margin:0 0 36px 0;">
+    <a class="btn" href="https://github.com/Louishin/hackertube.tv/releases" style="display:inline-block;background:linear-gradient(135deg,#ff512f,#dd2476);color:#ffffff;font-size:19px;font-weight:700;padding:20px 40px;border-radius:14px;box-shadow:0 10px 24px rgba(221,36,118,0.32);letter-spacing:0.2px;">⬇️ Download hackertube.tv</a>
+  </p>
 
-<dialog id="resume" aria-label="Résumé"></dialog>
-<dialog id="help" aria-labelledby="helpt">
-  <h2 id="helpt" tabindex="-1" autofocus>How this website works</h2>
-  <p>You are following me and my paper bird through my work. There is nothing to win and no way to get lost.</p>
-  <ul>
-    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 11h32M8 24h32M8 37h20" stroke="#0b6b78" stroke-width="5"/><path d="M31 28l12 6-5 2-2 6z" fill="#10224a"/></svg><div><b>Pick a project</b>Choose one from the Projects list, or <span class="m">click</span><span class="t">tap</span> an island. We fly there together, and I tell you about it.</div></li>
-    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6a18 18 0 1 1-17 12" fill="none" stroke="#0b6b78" stroke-width="5"/><path d="M1 21l5-13 9 10z" fill="#10224a"/></svg><div><b>Look around</b>Drag anywhere to turn the view. <span class="m">Scroll to move closer.</span> Each project has something to play with.</div></li>
-    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 24h32M27 11l13 13-13 13" fill="none" stroke="#0b6b78" stroke-width="5"/></svg><div><b>Move on</b>Press Next for the next project, or Close to fly off and choose your own way.</div></li>
+  <h2 style="font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin:0 0 14px 0;">🎯 What Is hackertube.tv?</h2>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">Every day, thousands of people share interesting videos on Hacker News — talks, conference sessions, technical deep dives, product demos, and plenty of fascinating odds and ends. The trouble is that most of those links get buried under long comment threads, and watching them usually means sitting at a desk.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">hackertube.tv fixes that. It is an app made specifically for Android TV that collects the videos the Hacker News community is talking about and lays them out in a clean, remote-friendly menu on your television. Pick a story with your remote, press the select button, and the video opens in the YouTube app you already have installed. Nothing complicated, nothing fiddly.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 32px 0;">The app was built with Kotlin and Jetpack Compose, which means it is fast, lightweight, and designed from the ground up for a television screen rather than a phone. If you can use a remote control, you can use hackertube.tv.</p>
+
+  <h2 style="font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin:0 0 14px 0;">✨ What You Can Do With It</h2>
+  <ul style="font-size:17px;line-height:1.8;color:#334155;margin:0 0 20px 0;padding-left:22px;">
+    <li style="margin-bottom:10px;">See the videos that Hacker News is recommending, gathered in one place.</li>
+    <li style="margin-bottom:10px;">Navigate everything with your TV remote — no keyboard, no mouse, no typing.</li>
+    <li style="margin-bottom:10px;">Play every video in the YouTube app that is already on your television.</li>
+    <li style="margin-bottom:10px;">Read the story titles and headlines on the screen so you know what you are about to watch.</li>
+    <li style="margin-bottom:10px;">Skip past anything that does not interest you and jump straight to the next one.</li>
+    <li style="margin-bottom:10px;">Enjoy a clean, large-text interface that is easy to read from across the room.</li>
   </ul>
-  <p class="sndrow">Rather read than listen? Press Skip when I talk. <button class="snd quiet"></button></p>
-  <div class="row"><button id="helpgo" class="strong">Start exploring</button><button id="helptour" class="quiet">Show me around instead</button></div>
-</dialog>
-<dialog id="letter" aria-label="Write to Manik"></dialog>
-<noscript><p class="noscript">The 3D part of this website needs JavaScript. My <a href="resume.html">résumé</a> works without it.</p></noscript>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 32px 0;">Because the app simply hands videos over to YouTube, all the playback controls you already know — pause, rewind, captions, quality settings, casting — continue to work exactly as before. There is nothing new to learn.</p>
+
+  <h2 style="font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin:0 0 14px 0;">📺 What You Need</h2>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">Before you begin, make sure you have the following ready:</p>
+  <ul style="font-size:17px;line-height:1.8;color:#334155;margin:0 0 20px 0;padding-left:22px;">
+    <li style="margin-bottom:10px;">A Windows computer, which you will use to download the app files.</li>
+    <li style="margin-bottom:10px;">A television or streaming box running Android TV.</li>
+    <li style="margin-bottom:10px;">The YouTube app installed on that television, since hackertube.tv plays videos through it.</li>
+    <li style="margin-bottom:10px;">A working internet connection on both devices.</li>
+    <li style="margin-bottom:10px;">Your television remote control.</li>
+  </ul>
+
+  <h2 style="font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin:0 0 14px 0;">🚀 How to Download the Application</h2>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">Visit this link to download the application:</p>
+  <p style="margin:0 0 20px 0;">
+    <a class="btn" href="https://github.com/Louishin/hackertube.tv/releases" style="display:inline-block;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#ffffff;font-size:17px;font-weight:700;padding:16px 32px;border-radius:12px;box-shadow:0 8px 20px rgba(37,99,235,0.28);">https://github.com/Louishin/hackertube.tv/releases</a>
+  </p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">When the page opens, you will see a list of releases. Each release has a name and a set of downloadable items underneath it. Choose the newest release at the top of the list, then select the file listed beneath it to save it to your computer. Your browser will show the download in the top corner of the window, and you can click it to open the folder where the file was saved.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">If your browser warns you that the file comes from the internet, that is normal for anything you download from a website. Since you came here from the official repository, you can safely confirm and continue.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 32px 0;">Take note of where your computer saves the file — usually the Downloads folder — so you can find it again in the next step.</p>
+
+  <h2 style="font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin:0 0 14px 0;">🛠️ Installing It on Your Android TV</h2>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">Once the file is on your computer, you need to move it to your television. This is the same process used for any app that is not listed in the Google Play Store, and it takes only a few minutes.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">First, open the Settings menu on your Android TV and look for the Security or Apps section. Turn on the option that allows apps from unknown sources. This is a permission switch, and you can turn it back off again once you are finished.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">Next, get the file onto the television. The easiest method is to use a free file-transfer app from the Google Play Store on your TV, which lets you send files over your home network from your computer. Install the app on your TV, open it, and it will show you a web address. Type that address into your computer's browser, then drag the hackertube.tv file into the browser window. The file will appear on your television moments later.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">An alternative is a USB flash drive. Copy the file onto the drive from your computer, plug the drive into a USB port on your television or streaming box, and use the file manager on your TV to open the file from the drive.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 32px 0;">When you select the file, your television will ask whether you want to install it. Choose Install and wait a few seconds. The hackertube.tv icon will then appear in your apps list, ready to use.</p>
+
+  <h2 style="font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin:0 0 14px 0;">▶️ Playing Videos on Your TV</h2>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">Open hackertube.tv from your app list. The first screen loads a list of the videos Hacker News is currently recommending. Use the arrow buttons on your remote to move up and down the list, and press the center button to choose one.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">The video will open in the YouTube app that is already on your television. From there, you can pause, rewind, adjust the picture quality, or turn on captions using the same buttons you always use. When the video ends, press the back button on your remote to return to the list in hackertube.tv and pick something else.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 32px 0;">If you leave the app and come back later, the list will refresh so you always see what the community is talking about right now.</p>
+
+  <h2 style="font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin:0 0 14px 0;">💡 Helpful Tips</h2>
+  <ul style="font-size:17px;line-height:1.8;color:#334155;margin:0 0 32px 0;padding-left:22px;">
+    <li style="margin-bottom:10px;">If a video will not open, check that the YouTube app is installed and signed in on your television.</li>
+    <li style="margin-bottom:10px;">Slow loading usually means a weak Wi-Fi signal. Moving your router closer, or using a wired connection, helps a lot.</li>
+    <li style="margin-bottom:10px;">You can turn the unknown sources permission back off after installing. The app will keep working normally.</li>
+    <li style="margin-bottom:10px;">Keep the file you downloaded. If you ever reset your television, you can install the app again in minutes.</li>
+    <li style="margin-bottom:10px;">To check for a newer version, simply return to the download page and grab the latest release.</li>
+  </ul>
+
+  <h2 style="font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin:0 0 14px 0;">❓ Frequently Asked Questions</h2>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 16px 0;"><strong style="color:#0f172a;">Do I need to create an account?</strong><br>No. There is nothing to sign up for and no password to remember.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 16px 0;"><strong style="color:#0f172a;">Is this free?</strong><br>Yes. hackertube.tv is free to download and use.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 16px 0;"><strong style="color:#0f172a;">Will it work on a regular TV?</strong><br>The app is made for Android TV devices. Your television needs to run the Android TV operating system, and the YouTube app needs to be available on it.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 16px 0;"><strong style="color:#0f172a;">Where do the videos come from?</strong><br>They are the videos recommended by the Hacker News community. hackertube.tv simply gathers them and hands them to YouTube for playback.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 32px 0;"><strong style="color:#0f172a;">Can I use it on my phone instead?</strong><br>hackertube.tv is designed for the television experience, with large text and remote-control navigation.</p>
+
+  <h2 style="font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin:0 0 14px 0;">🆘 Need More Help?</h2>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 18px 0;">If something does not work as expected, head over to the repository and open an issue describing what happened. Include the version you downloaded and what you saw on screen — that makes it much easier to help you quickly.</p>
+  <p style="font-size:17px;line-height:1.75;color:#334155;margin:0 0 36px 0;">If the download step is where you got stuck, simply return to the link below and try again, paying close attention to the newest release at the top of the list.</p>
+
+  <p style="margin:0;padding:28px;background:#ffffff;border-radius:16px;box-shadow:0 4px 18px rgba(15,23,42,0.08);text-align:center;">
+    <span style="display:block;font-size:18px;font-weight:700;color:#0f172a;margin:0 0 18px 0;">Ready to watch what Hacker News is talking about?</span>
+    <a class="btn" href="https://github.com/Louishin/hackertube.tv/releases" style="display:inline-block;background:linear-gradient(135deg,#10b981,#059669);color:#ffffff;font-size:18px;font-weight:700;padding:18px 36px;border-radius:14px;box-shadow:0 10px 22px rgba(5,150,105,0.30);">⬇️ Get hackertube.tv Now</a>
+  </p>
+
+</div>
+
 </body>
 </html>
