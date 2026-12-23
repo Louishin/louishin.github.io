@@ -11,6 +11,7 @@ import { createAudio } from './audio.js';
 import { createWonders } from './wonders.js';
 import { createSetting, createGates } from './setting.js';
 import { createDeep, SEA, ABYSS } from './deep.js';
+import { createGuide } from './guide.js';
 
 const RING = 400, HEIGHT = { topaz: 18, emerald: -26, diamond: 30, pearl: -34, coral: 6, hessonite: 34, sapphire: -8, cat: 24, ruby: 0 };
 const q = new URLSearchParams(location.search), STILL = q.has('still');
@@ -54,6 +55,7 @@ async function build() {
     worlds[s.id] = w; S.worlds.push(w); ui.loaded(s.id, ++i / STONES.length); await wait();
   }
   ctx.worlds = worlds; ctx.f = f; ctx.chart = chart; ctx.tour = tour; ctx.wonders = createWonders(ctx); ctx.setting = createSetting(ctx); ctx.gates = createGates(ctx); ctx.deep = createDeep(ctx);
+  ctx.guide = await createGuide(ctx).catch(e => { console.error('The guide could not come.', e); return null; }); document.body.classList.toggle('guided', !!ctx.guide); // the stories are all in words too
 }
 
 // ---- input ----------------------------------------------------------------
@@ -84,12 +86,13 @@ canvas.addEventListener('pointerdown', e => {
   if (e.button) return; // right and middle buttons belong to the browser
   if (S.tour) return tour(false); fingers.set(e.pointerId, e);
   if (fingers.size > 1) { if (fingers.size === 2) { pinch = spread(); if (ptr.held) worlds[S.at]?.pointer?.('up', ray(e), e); ptr.held = false; ptr.moved = 99; } return; }
-  ptr.touch = e.pointerType !== 'mouse'; ptr.down = true; ptr.moved = 0; ptr.sx = ptr.lx = e.clientX; ptr.sy = ptr.ly = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch { } const w = worlds[S.at]; ptr.held = S.mode === 'dock' && w?.pointer?.('down', ray(e), e); ndc(e);
+  ptr.touch = e.pointerType !== 'mouse'; ptr.down = true; ptr.moved = 0; ptr.sx = ptr.lx = e.clientX; ptr.sy = ptr.ly = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch { } const w = worlds[S.at]; ptr.me = !!ctx.guide?.hit(e.clientX, e.clientY); ptr.held = !ptr.me && S.mode === 'dock' && w?.pointer?.('down', ray(e), e); ndc(e);
 });
 canvas.addEventListener('pointermove', e => {
   ptr.over = true; const w = worlds[S.at]; if (fingers.has(e.pointerId)) { if (e.pointerType === 'mouse' && !e.buttons) return up(e); fingers.set(e.pointerId, e); }
   if (fingers.size > 1) { const d = spread(); if (d > 20 && pinch > 20) zoom(clamp(pinch / d, .8, 1.25)); pinch = d; return; }
-  if (S.mode === 'map') { if (ptr.down) { chartCam.vt -= (e.clientX - ptr.lx) * .004; chartCam.phi = clamp(chartCam.phi - (e.clientY - ptr.ly) * .003, .12, 1.15); ptr.moved += Math.abs(e.clientX - ptr.lx) + Math.abs(e.clientY - ptr.ly); } else canvas.style.cursor = pickWorld(ray(e)) ? 'pointer' : ''; }
+  ctx.guide?.pointer(e.clientX, e.clientY); if (!ptr.down && ctx.guide?.hit(e.clientX, e.clientY)) canvas.style.cursor = 'pointer';
+  else if (S.mode === 'map') { if (ptr.down) { chartCam.vt -= (e.clientX - ptr.lx) * .004; chartCam.phi = clamp(chartCam.phi - (e.clientY - ptr.ly) * .003, .12, 1.15); ptr.moved += Math.abs(e.clientX - ptr.lx) + Math.abs(e.clientY - ptr.ly); } else canvas.style.cursor = pickWorld(ray(e)) ? 'pointer' : ''; }
   else if (S.mode === 'dock') {
     if (ptr.down && !ptr.held) { const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly; orb.vt -= dx * .0062; orb.vp -= dy * .0045; ptr.moved += Math.abs(dx) + Math.abs(dy); }
     else { w?.pointer?.(ptr.held ? 'drag' : 'move', ray(e), e); canvas.style.cursor = document.body.style.cursor; document.body.style.cursor = ''; }
@@ -97,7 +100,7 @@ canvas.addEventListener('pointermove', e => {
   else canvas.style.cursor = S.mode === 'fly' && !ctx.deep.under && pickWorld(ray(e)) ? 'pointer' : '';
   ptr.lx = e.clientX; ptr.ly = e.clientY; ndc(e);
 });
-const up = e => { if (!fingers.delete(e.pointerId)) return; const [rest] = fingers.values(); if (rest) { ptr.sx = ptr.lx = rest.clientX; ptr.sy = ptr.ly = rest.clientY; return; } if (!ptr.down) return; ptr.down = false; if (e.type !== 'pointerup') ptr.moved = 99; const w = worlds[S.at]; if (S.mode === 'dock') { if (ptr.held) w?.pointer?.('up', ray(e), e); else if (ptr.moved < 6) w?.pointer?.('tap', ray(e), e); } else if (S.mode === 'fly' && ptr.moved < 8) tapFly(ray(e)); else if (S.mode === 'map' && ptr.moved < 8) { const h = pickWorld(ray(e)); if (h) goto(h.id); } ptr.held = false; };
+const up = e => { if (!fingers.delete(e.pointerId)) return; const [rest] = fingers.values(); if (rest) { ptr.sx = ptr.lx = rest.clientX; ptr.sy = ptr.ly = rest.clientY; return; } if (!ptr.down) return; ptr.down = false; if (e.type !== 'pointerup') ptr.moved = 99; const w = worlds[S.at]; if (ptr.me && ptr.moved < 8) ctx.guide.poke(); else if (S.mode === 'dock') { if (ptr.held) w?.pointer?.('up', ray(e), e); else if (ptr.moved < 6) w?.pointer?.('tap', ray(e), e); } else if (S.mode === 'fly' && ptr.moved < 8) tapFly(ray(e)); else if (S.mode === 'map' && ptr.moved < 8) { const h = pickWorld(ray(e)); if (h) goto(h.id); } ptr.held = false; };
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(n, up); canvas.addEventListener('pointerleave', () => { if (!ptr.down) ptr.over = false; });
 let wind = 0, windT = 0;
 canvas.addEventListener('wheel', e => {
@@ -133,15 +136,15 @@ function goto(id) {
   const gate = S.last && a.distanceTo(worlds[S.last].pos) < 130 && ctx.gates.between(S.last, id); let curve = new THREE.CubicBezierCurve3(a, c1, c2, end);
   if (gate) { const g = gate.m.position, d = V(0, 0, 1).applyQuaternion(gate.m.quaternion); if (d.dot(w.pos.clone().sub(g)) < 0) d.negate(); d.y = 0; d.normalize(); const g0 = g.clone().addScaledVector(d, -26), g1 = g.clone().addScaledVector(d, 26), ab = g0.clone().sub(a), e2 = g1.clone().sub(end); curve = new THREE.CatmullRomCurve3([a, a.clone().addScaledVector(ab, .45).add(V(0, 8, 0)), g0, g, g1, end.clone().addScaledVector(e2, .4).add(V(0, 8, 0)), end], false, 'centripetal'); }
   S.auto = { id, curve, t: 0, dur: clamp(L / 78, 2.2, 6.8) * (reduced() ? .6 : 1), len: L }; S.auto.curve.arcLengthDivisions = 120;
-  S.mode = 'fly'; ui.travel(id); audio.whoosh(S.auto.dur);
+  S.mode = 'fly'; ui.travel(id); audio.whoosh(S.auto.dur); ctx.guide?.travel(id);
 }
 function dock(id) {
-  const w = worlds[id], first = !S.found.has(id); S.auto = null; S.mode = 'dock'; if (id === 'ruby') S.tour = false; S.dockT = S.t; S.at = S.last = id; blend(2.2);
+  const w = worlds[id], first = !S.found.has(id), led = S.tour; S.auto = null; S.mode = 'dock'; if (id === 'ruby') S.tour = false; S.dockT = S.t; S.at = S.last = id; blend(2.2);
   v1.copy(bird.root.position).sub(w.pos).sub(w.view.target); S.circ = Math.atan2(v1.z, v1.x);
   orb.theta = w.view.theta; orb.phi = w.view.phi; orb.r = w.view.r * fit(); orb.vt = orb.vp = orb.vr = 0; orb.idle = 0;
-  w.enter?.(); ui.dock(id); audio.scene(id); if (first) collect(id); mark();
+  w.enter?.(); ui.dock(id); audio.scene(id); if (first) collect(id); ctx.guide?.arrive(id, led); mark();
 }
-function undock() { const w = worlds[S.at]; w?.leave?.(); ui.undock(); S.at = null; audio.scene(null); }
+function undock() { const w = worlds[S.at]; w?.leave?.(); ctx.guide?.hush(); ui.undock(); S.at = null; audio.scene(null); }
 function leave() { if (S.mode !== 'dock') return; const w = worlds[S.at]; undock(); v1.copy(bird.root.position).sub(w.pos).setY(0).normalize(); facing(v1.setY(.05)); f.speed = 46; S.mode = 'fly'; blend(2); bird.root.visible = true; mark(); }
 function collect(id) { S.found.add(id); bird.jewel(GEMS[id].css, S.found.size); ui.collect(id, S.found.size); audio.chime(S.found.size); sky.burst(.7); if (S.found.size === 9) setTimeout(() => ctx.wonders.ending(), 5200); }
 // The hands-off version: the bird visits every world in turn while captions tell the story.
@@ -240,7 +243,7 @@ const focus = V(), CHART = { bloom: .5, haze: .13, top: '#06133a', mid: '#0b2a5e
 S.step = dt => {
   S.t += dt; G.uTime.value = S.t; S.speed = f.speed;
   if (S.mode === 'fly') fly(dt); else if (S.mode === 'dock') perch(dt); else if (S.mode === 'map') bird.update(dt, { speed: 0, calm: true });
-  if (S.tour && S.mode === 'dock' && S.t - S.dockT > 7) goto(TOUR[TOUR.indexOf(S.at) + 1]);
+  if (S.tour && S.mode === 'dock' && (ctx.guide ? ctx.guide.done(S.t - S.dockT) : S.t - S.dockT > 7)) goto(TOUR[TOUR.indexOf(S.at) + 1]);
   moveCamera(dt);
   let best = null, bd = 1e9; for (const w of S.worlds) {
     const d = camera.position.distanceTo(w.pos); if (d < bd) { bd = d; best = w; } const on = d < 1020 || S.mode === 'map'; w.group.visible = on; const near = d < 250;
@@ -255,7 +258,7 @@ S.step = dt => {
   sky.update(dt, camera, S.worlds, S.snap, focus, S.mode === 'map' ? [CHART, 60] : ctx.deep?.under ? [ABYSS, 14] : S.mode === 'intro' ? [VOID, 5] : null, S.mode === 'intro' ? 3 : 1); if (ctx.deep) ctx.deep.lamps.value = sky.cur.lamps; ctx.wonders?.update(S.t, dt); ctx.setting?.update(S.t, dt); ctx.gates?.update(S.t, dt); ctx.deep?.update(S.t, dt);
   eng.bloom.strength = sky.cur.bloom * (S.dim ?? 1); document.body.classList.toggle('light', sky.cur.fog.r + sky.cur.fog.g + sky.cur.fog.b > 1.15);
   const g = eng.grade; g.uSpeed.value = damp(g.uSpeed.value, S.mode === 'fly' && !reduced() ? smooth(55, 150, f.speed) * .85 : 0, 3, dt); g.uFlash.value = damp(g.uFlash.value, 0, 2.2, dt); g.uIris.value = damp(g.uIris.value, S.iris ?? 1, 2.6, dt); g.uGlass.value = damp(g.uGlass.value, S.glass ?? 0, 3, dt);
-  audio.update(dt, f.speed, S.mode, ui.reading()); ui.update(dt, camera, worlds); if ((paintT -= dt) < 0) { paintT = .2; ui.paint(VOID.ui); }
+  ctx.guide?.update(dt); audio.update(dt, f.speed, S.mode, ctx.guide?.talking ? .3 : ui.reading() ? .4 : 1); ui.update(dt, camera, worlds); if ((paintT -= dt) < 0) { paintT = .2; ui.paint(VOID.ui); }
 };
 let paintT = 0;
 S.goto = goto; S.chart = chart; S.chartCam = chartCam; S.roll = roll; S.dock = dock; S.eng = eng; S.camera = camera; S.f = f; S.orb = orb; S.cam = cam; S.start = start; S.leave = leave; S.w = worlds; S.bird = bird;
@@ -266,5 +269,5 @@ Promise.race([document.fonts.load("40px 'Rozha One'", 'Manikमाणिक').th
   const h = location.hash.slice(1), w = STONES.find(s => slug(s.id) === h); if (w && !STILL) ui.want(w.id);
 }).catch(e => { console.error(e); ui.fail(); });
 let last = performance.now(), bootNext = 0, idle = 0; // while the worlds are being built, drawing yields to building
-if (!STILL) eng.renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000), real = (now - last) / 1000; last = now; if (document.hidden) return; if (ui.reading() && ++idle % 3) { last -= dt * 1000; return; } if (S.mode === 'boot') { if (now < bootNext) return; bootNext = now + 60 + real * 2500; } S.step(dt); eng.render(); if (S.mode !== 'boot' && !ui.reading()) eng.govern(real); });
+if (!STILL) eng.renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000), real = (now - last) / 1000; last = now; if (document.hidden) return; if (ui.reading() && !ctx.guide?.talking && ++idle % 3) { last -= dt * 1000; return; } if (S.mode === 'boot') { if (now < bootNext) return; bootNext = now + 60 + real * 2500; } S.step(dt); eng.render(); if (S.mode !== 'boot' && !ui.reading()) eng.govern(real); });
 addEventListener('hashchange', () => { const w = STONES.find(s => slug(s.id) === location.hash.slice(1)); if (S.mode === 'intro') ui.want(w?.id); else if (w && w.id !== S.at) goto(w.id); });

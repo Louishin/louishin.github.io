@@ -3,11 +3,11 @@
 export const ME = {
   email: ['maniksharma434343', 'gmail.com'].join('@'), linkedin: 'https://www.linkedin.com/in/manik-sharma434343', github: 'https://github.com/Manikatlantis',
 };
-// Compass places follow the traditional navaratna setting: ruby in the centre, one stone per direction.
+// Compass places follow the traditional navaratna setting: ruby in the center, one stone per direction.
 export const STONES = [
-  { id: 'ruby', dir: null, dirName: 'centre', short: 'Manik', title: 'Manik Sharma',
+  { id: 'ruby', dir: null, dirName: 'center', short: 'Manik', title: 'Manik Sharma',
     line: 'Computer science and physics graduate. I build AI products end to end, then make them something people want to look at.',
-    body: ['Manik means ruby. In the old Indian setting of nine gems, the ruby holds the centre and stands for the Sun.', 'I graduated from UMass Boston in August 2026 with a B.S. in Computer Science and Physics, summa cum laude. The island under the ruby is my campus, extruded from its real building footprints. I am looking for a full-time new grad or entry-level role, in Boston or anywhere in the US.'],
+    body: ['Manik means ruby. In the old Indian setting of nine gems, the ruby holds the center and stands for the Sun.', 'I graduated from UMass Boston in August 2026 with a B.S. in Computer Science and Physics, summa cum laude. The island under the ruby is my campus, extruded from its real building footprints. I am looking for a full-time new grad or entry-level role, in Boston or anywhere in the US.'],
     facts: [['1st', 'of 240+ teams, Equitable AI for Dermatology'], ['3.785', 'GPA, summa cum laude'], ['30M', 'views in 30 days for PuranPaper']],
     links: [['Email me', 'mailto:' + ME.email], ['LinkedIn', ME.linkedin], ['GitHub', ME.github], ['Campus website', 'https://umassboston.ink/']] },
   { id: 'topaz', dir: 0, dirName: 'north', short: 'PuranPaper', title: 'PuranPaper',
@@ -18,7 +18,7 @@ export const STONES = [
     links: [['Instagram', 'https://www.instagram.com/puranpaper'], ['In English', 'https://www.instagram.com/englishpuranpaper'], ['YouTube', 'https://www.youtube.com/@PuranPaper']] },
   { id: 'emerald', dir: 45, dirName: 'north-east', short: 'Rizz the Grid', title: 'Rizz the Grid',
     line: 'Forecasting how dirty the electricity will be, state by state.',
-    body: ['Built with my team at HackHarvard 2025 on seven years of U.S. energy data. Ridge regression forecasts CO2 intensity 14 days ahead, a PyTorch optimizer simulates grid stress, and anomaly detection watches the live streams. Our forecast was 50% more accurate than the baseline tool we were given.', 'The map is drawn from the forecast files in the repository. Tower height is predicted fossil generation. Colour is CO2 per unit of energy.'],
+    body: ['Built with my team at HackHarvard 2025 on seven years of U.S. energy data. Ridge regression forecasts CO2 intensity 14 days ahead, a PyTorch optimizer simulates grid stress, and anomaly detection watches the live streams. Our forecast was 50% more accurate than the baseline tool we were given.', 'The map is drawn from the forecast files in the repository. Tower height is predicted fossil generation. Color is CO2 per unit of energy.'],
     facts: [['50%', 'more accurate than the baseline tool we were given'], ['14 days', 'forecast horizon'], ['7 years', 'of U.S. EIA data']],
     stack: ['PyTorch', 'scikit-learn', 'Flask', 'Next.js', 'TypeScript', 'Gemini API'],
     links: [['Code', 'https://github.com/Manikatlantis/EV-charge-optimization']] },
@@ -36,7 +36,7 @@ export const STONES = [
     links: [['Try it live', 'https://hearmeout.ink'], ['Code', 'https://github.com/Manikatlantis/HearMeOut-MentalHealth']] },
   { id: 'coral', dir: 180, dirName: 'south', short: 'TronBlazer', title: 'TronBlazer',
     line: 'A light-cycle racer for the browser. This one is playable.',
-    body: ['I built TronBlazer for my computer graphics course and kept going: Three.js, my own shaders for the neon, nitro, light trails that hurt, lap timing, a ghost of your best lap and AI riders.', 'What you see here is a small arena in its honour. The full game is one click away.'],
+    body: ['I built TronBlazer for my computer graphics course and kept going: Three.js, my own shaders for the neon, nitro, light trails that hurt, lap timing, a ghost of your best lap and AI riders.', 'What you see here is a small arena in its honor. The full game is one click away.'],
     facts: [['Playable', 'in the browser, on GitHub Pages and itch.io'], ['GLSL', 'custom shaders for the trails and the glow']],
     stack: ['Three.js', 'WebGL', 'GLSL', 'Game design'],
     links: [['Play the full game', 'https://manikatlantis.github.io/TronBlazer/'], ['On itch.io', 'https://manikdmaniac.itch.io/tronblazer'], ['Code', 'https://github.com/Manikatlantis/TronBlazer']] },
@@ -69,7 +69,7 @@ export const ORBIT = [
   { y: '2024', t: 'AI Studio Intern, Simulate Anything', d: 'Explored generative models, including diffusion, and ran open-source language models locally.' },
   { y: '2024', t: 'Academic Peer Advisor, ACES Center', d: 'Degree audits, résumé workshops and onboarding for new students at UMass Boston.' },
   { y: '2025', t: 'National winner, Jo Anne J. Trow Scholarship', d: 'One of 50 recipients nationwide, and the only UMass Boston nominee.' },
-  { y: '2025', t: 'Software Engineer Co-op, DOM Tech Academy', d: 'Efficiency work on an early-stage learning platform. Led the robotics programme and taught young coders.' },
+  { y: '2025', t: 'Software Engineer Co-op, DOM Tech Academy', d: 'Efficiency work on an early-stage learning platform. Led the robotics program and taught young coders.' },
   { y: '2026', t: 'Award for Distinction in Physics', d: 'The only undergraduate in the major to receive it that year.' },
   { y: '2026', t: 'B.S. Computer Science and Physics', d: 'UMass Boston, summa cum laude, GPA 3.785, Dean’s List seven times.' },
 ];
@@ -83,7 +83,7 @@ export const LANTERNS = [
 ];
 export const RESUME = {
   exp: [
-    ['Software Engineer Co-op', 'DOM Tech Academy, Waltham MA', 'Jun to Sep 2025', ['Built efficiency improvements for an early-stage educational software platform: production code, debugging and API integrations.', 'Lead instructor for the robotics programme; designed curriculum and mentored young coders.']],
+    ['Software Engineer Co-op', 'DOM Tech Academy, Waltham MA', 'Jun to Sep 2025', ['Built efficiency improvements for an early-stage educational software platform: production code, debugging and API integrations.', 'Lead instructor for the robotics program; designed curriculum and mentored young coders.']],
     ['AI Fellow', 'Break Through Tech AI Fellowship, MIT', 'May 2024 to Apr 2025', ['Led the team to 1st place of 240+ teams in Equitable AI for Dermatology: ViT and Swin transformers, 76.3 weighted F1 across 16 skin conditions.', 'Ran 200+ hyperparameter sweeps in W&B and engineered augmentation for underrepresented skin types.']],
     ['AI Studio Intern', 'Simulate Anything, Boston MA', 'Aug to Dec 2024', ['Explored generative AI models, including diffusion models, and ran open-source language models locally with Ollama.']],
     ['Academic Peer Advisor, tutor and instructor', 'UMass Boston', '2023 to 2025', ['Advised new students, tutored physics and maths, and led supplemental instruction for Physics 113.']],

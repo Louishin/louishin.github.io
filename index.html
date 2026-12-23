@@ -5,18 +5,18 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Manik Sharma, portfolio</title>
-<meta name="claude:search" content="An explorable 3D portfolio website for Manik Sharma, a computer science and physics graduate. The visitor flies a folded paper bird between nine gem worlds, each an interactive scene about one project, and can open a plain résumé view. Paper-cut skies that drift through dawn, day, sunset and night around a glowing cut stone, built with three.js. Also known as an interactive portfolio, 3D résumé or WebGL world.">
+<meta name="claude:search" content="An explorable 3D portfolio website for Manik Sharma, a computer science and physics graduate. A cartoon 3D figure of Manik, with a recorded voice and captions, rides a folded paper bird with the visitor between nine gem worlds, explains each project, and can give a hands-off tour. Each world is an interactive scene, and there is a plain résumé view. Paper-cut skies that drift through dawn, day, sunset and night around a glowing cut stone, built with three.js. Also known as an interactive portfolio, 3D résumé or WebGL world.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="The portfolio of Manik Sharma, a computer science and physics graduate in Boston who builds AI products end to end. Look around a small 3D world of projects, or read the résumé.">
+<meta name="description" content="The portfolio of Manik Sharma, a computer science and physics graduate in Boston who builds AI products end to end. A 3D Manik shows you around a small world of projects and explains each one. There is a plain résumé too.">
 <link rel="canonical" href="https://manikatlantis.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Manik Sharma, portfolio">
-<meta property="og:description" content="A small 3D world of the projects I have worked on. Come and look around.">
+<meta property="og:description" content="A small 3D world of the projects I have worked on. I come along and explain each one.">
 <meta property="og:url" content="https://manikatlantis.github.io/">
 <meta property="og:image" content="https://manikatlantis.github.io/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Manik Sharma’s portfolio: a glowing cut stone over a paper-cut island at sunset">
+<meta property="og:image:alt" content="Manik Sharma’s portfolio: a 3D figure of Manik on a paper cloud, in front of a glowing cut stone over a paper-cut island at sunset">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f2f66">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 3h12l7 9-13 17L3 12z' fill='%23ff6f9c'/%3E%3Cpath d='M3 12h26L16 29z' fill='%23ffae4a'/%3E%3Cpath d='M10 12l6 17 6-17z' fill='%23ff8a78'/%3E%3Cpath d='M10 3h12l-6 9z' fill='%23ffb3c9'/%3E%3C/svg%3E">
@@ -37,7 +37,7 @@
   <h1>Manik Sharma</h1>
   <p class="lede">Hi, I’m Manik, a computer science and physics graduate looking for my first full-time software role. This is my website. Instead of a page to scroll, it is a small world to look around, and I would love for you to experience it.</p>
   <p class="lede">Every island is a project I worked on. Visit any of them in any order.</p>
-  <div class="row"><button id="go" class="gem-btn" disabled><span>Getting it ready</span><small hidden></small></button><button id="ride" class="ghost" disabled>Take a guided tour<small>2 minutes, hands off</small></button><button id="plain" class="ghost" data-href="resume.html">Read my résumé<small>Plain page, no 3D</small></button></div>
+  <div class="row"><button id="go" class="gem-btn" disabled><span>Getting it ready</span><small hidden></small></button><button id="ride" class="ghost" disabled>Show me around<small>4 minutes, hands off</small></button><button id="plain" class="ghost" data-href="resume.html">Read my résumé<small>Plain page, no 3D</small></button></div>
   <p class="loud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h5l6-5v16l-6-5H2z"/><path class="hear" d="M16.5 8.5q3 3.5 0 7M19.5 5.5q5.5 6.5 0 13"/></svg>This website has sound. You can turn it off any time at the top right.</p>
 </main>
 
@@ -53,6 +53,7 @@
 </nav>
 <button id="prompt" hidden></button>
 <div id="title" aria-hidden="true"></div>
+<div id="talk"><p aria-hidden="true"></p><button>Skip</button></div>
 <div id="caption" aria-live="polite"></div>
 <div id="hint" role="status"></div>
 <div id="toast" role="status"></div>
@@ -63,13 +64,13 @@
 <dialog id="resume" aria-label="Résumé"></dialog>
 <dialog id="help" aria-labelledby="helpt">
   <h2 id="helpt" tabindex="-1" autofocus>How this website works</h2>
-  <p>You are following a paper bird through my work. There is nothing to win and no way to get lost.</p>
+  <p>You are following me and my paper bird through my work. There is nothing to win and no way to get lost.</p>
   <ul>
-    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 11h32M8 24h32M8 37h20" stroke="#0b6b78" stroke-width="5"/><path d="M31 28l12 6-5 2-2 6z" fill="#10224a"/></svg><div><b>Pick a project</b>Choose one from the Projects list, or <span class="m">click</span><span class="t">tap</span> an island. The bird flies you there and the story opens.</div></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 11h32M8 24h32M8 37h20" stroke="#0b6b78" stroke-width="5"/><path d="M31 28l12 6-5 2-2 6z" fill="#10224a"/></svg><div><b>Pick a project</b>Choose one from the Projects list, or <span class="m">click</span><span class="t">tap</span> an island. We fly there together, and I tell you about it.</div></li>
     <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6a18 18 0 1 1-17 12" fill="none" stroke="#0b6b78" stroke-width="5"/><path d="M1 21l5-13 9 10z" fill="#10224a"/></svg><div><b>Look around</b>Drag anywhere to turn the view. <span class="m">Scroll to move closer.</span> Each project has something to play with.</div></li>
     <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 24h32M27 11l13 13-13 13" fill="none" stroke="#0b6b78" stroke-width="5"/></svg><div><b>Move on</b>Press Next for the next project, or Close to fly off and choose your own way.</div></li>
   </ul>
-  <p class="sndrow">Prefer quiet? <button class="snd quiet"></button></p>
+  <p class="sndrow">Rather read than listen? Press Skip when I talk. <button class="snd quiet"></button></p>
   <div class="row"><button id="helpgo" class="strong">Start exploring</button><button id="helptour" class="quiet">Show me around instead</button></div>
 </dialog>
 <dialog id="letter" aria-label="Write to Manik"></dialog>

@@ -125,7 +125,7 @@ button,a,label,input{touch-action:manipulation}#gl{user-select:none;-webkit-user
  #panel{top:58px;bottom:8px;right:8px;width:min(400px,44vw)}.sheet .scroll{padding:18px 20px 8px}.sheet h2{font-size:1.7rem}.sheet .line{font-size:1.08rem}.facts b{font-size:1.6rem}.sheet footer{padding:6px 14px 10px}
  #menu{left:10px;bottom:10px;gap:6px}#menu .pair{gap:6px}#mopen,#rise,#how2{min-height:44px}#list{max-height:calc(100vh - 170px)}body.docked #rise{display:none}
  #tools,body.sheet-in #tools{left:auto;right:calc(min(400px,44vw) + 20px);translate:0;bottom:62px;max-width:calc(56vw - 40px);padding:6px 12px 8px;font-size:.96rem}body.docked:not(.sheet-in) #tools{right:12px;bottom:10px;max-width:calc(100vw - 210px)}#tools input[type=range]{width:16vw}
- body.map #tools{width:auto;max-width:210px;right:8px;padding:10px;gap:5px}body.map #tools button{min-height:36px;padding:.1em .8em;font-size:.94rem}body.map #tools .say{display:none}#title{inset:0 44vw 0 0;font-size:clamp(2rem,6vw,4rem)}#caption{left:20px;right:20px;bottom:16px}#caption b{font-size:2.2rem}#caption span,#caption em{font-size:1.05rem}#prompt{bottom:12px;left:auto;right:12px;translate:0;min-height:46px}#hint{bottom:70px;font-size:1.05rem}body.map #hint{bottom:12px}#toast{top:60px}
+ body.map #tools{width:auto;max-width:210px;right:8px;padding:10px;gap:5px}body.map #tools button{min-height:36px;padding:.1em .8em;font-size:.94rem}body.map #tools .say{display:none}#title{inset:0 44vw 0 0;font-size:clamp(2rem,6vw,4rem)}#caption{left:20px;right:20px;padding-right:32vw;bottom:66px}#caption b{font-size:2.2rem}#caption span,#caption em{font-size:1.05rem}#prompt{bottom:12px;left:auto;right:12px;translate:0;min-height:46px}#hint{bottom:70px;font-size:1.05rem}body.map #hint{bottom:12px}#toast{top:60px}
 }
 body.map #menu .pair{display:none}
 @media(max-width:360px){.mark{font-size:.92rem}#top{padding-inline:8px}#top nav button{padding-inline:.3em;font-size:.94rem}#top .strong{padding-inline:.6em}#top .snd{min-width:40px}#intro .ghost{padding-inline:.7em}#help{padding-inline:18px}}
@@ -136,3 +136,18 @@ body.map #menu .pair{display:none}
 .gem-btn:focus-visible,.strong:focus-visible,.ghost:focus-visible,.close:focus-visible,#prompt:focus-visible,#mopen:focus-visible,#rise:focus-visible,#how2:focus-visible,#fold:focus-visible,#tools button:focus-visible,#toast button:focus-visible{outline:3px solid #fff;outline-offset:-7px;box-shadow:inset 0 0 0 4px #10224a}
 #mopen:focus-visible,#fold:focus-visible,#tools button[aria-pressed=true]:focus-visible{outline-color:#10224a;box-shadow:none}#list button:focus-visible{outline-offset:-3px}.sheet :focus-visible,#help :focus-visible,#letter :focus-visible,#resume .cols :focus-visible{outline-color:#0b5f74}.sheet .strong:focus-visible,#help .strong:focus-visible,#letter .strong:focus-visible{outline-color:#fff}
 @media(min-width:861px),(min-width:561px) and (max-height:520px){body.docked.sheet-in #toast{left:calc(50% - min(215px,18vw));max-width:calc(100vw - min(430px,36vw) - 100px)}}
+
+/* what the guide is saying */
+#talk{position:fixed;left:0;top:0;z-index:4;width:max-content;max-width:min(330px,calc(100vw - 150px));padding:13px 18px 4px;color:var(--ink);font-size:1.1rem;font-weight:500;line-height:1.34;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;filter:drop-shadow(0 8px 18px #04102b55);--tip:60px}
+#talk::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--paper);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+#talk::after{content:'';position:absolute;z-index:-1;left:var(--tip);top:calc(100% - 1px);width:26px;height:15px;translate:-50% 0;background:var(--paper);clip-path:polygon(0 0,100% 0,34% 100%)}
+#talk.side::after{left:-12px;top:22px;width:14px;height:24px;translate:0;clip-path:polygon(100% 0,100% 100%,0 34%)}
+#talk.show{opacity:1;visibility:visible}#talk p{margin:0;text-wrap:pretty}#talk button{min-height:40px;padding:0 .9em 0 0;font-size:1rem;font-weight:600;color:#0b5f74;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}#talk button:hover{color:var(--ink)}
+body.with-me #help::backdrop{background:rgb(var(--n)/.5)}
+#hear{min-height:44px;font-weight:650;color:var(--deep,#0b5f74);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px;text-decoration-color:var(--hue)}#hear:hover{background:var(--hue);color:#fff}
+@media(max-width:560px),(max-width:860px) and (min-height:521px){#talk{font-size:1rem;line-height:1.3;padding:10px 14px 2px;max-width:min(300px,calc(100vw - 118px))}#talk button{min-height:38px}}
+@media(max-height:520px) and (min-width:561px){#talk{font-size:.98rem;line-height:1.28;padding:9px 13px 0;max-width:min(270px,34vw)}#talk button{min-height:36px}}
+#talk.side.left::after{left:auto;right:-12px;clip-path:polygon(0 0,0 100%,100% 34%)}
+#intro .ghost{align-self:stretch}
+@media(min-width:861px),(min-width:561px) and (max-height:520px){body.guided #title{left:max(210px,19vw);font-size:clamp(2rem,6.6vw,6.6rem)}}
+@media(max-width:560px),(max-width:860px) and (min-height:521px){body.guided #title{inset:66px 0 auto}body.docked.touring #hint{left:50%;top:62px;width:92vw}}
