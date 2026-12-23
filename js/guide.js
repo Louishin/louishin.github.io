@@ -42,13 +42,15 @@ export async function createGuide(ctx) {
   let sit = 1, vis = 0, placed = false, talk = null, due = null, act = null, quiet = false, skips = 0, was = audio.on, done = -9, blink = 2, lid = 0, beat = 0, look = 0, nod = 0, bw = 0, bh = 0, over = '', next = false;
 
   // ---- where the figure belongs right now ----------------------------------
+  // on an upright phone the opening leaves whatever room is above the words
+  const hello = document.querySelector('#intro .hello'), phoneIntro = (W, H) => { const t = hello.getBoundingClientRect().top, h = Math.min(H * .2, t + 6); return h < 84 ? null : { x: W * .77, y: Math.min(H * .315, t + 20), h, turn: -.25 }; };
   function anchor() {
     const W = innerWidth, H = innerHeight, wide = beside(), low = H <= 520;
     if (S.mode === 'boot' || S.mode === 'map' || (S.mode === 'dock' && ctx.worlds[S.at].hideBird?.())) return null;
-    if (S.mode === 'intro') return low && wide ? { x: W * .9, y: H * .37, h: H * .33, turn: -.3 } : wide ? { x: W * .83, y: H * .9, h: Math.min(H * .47, W * .27), turn: -.3 } : { x: W * .77, y: H * .315, h: H * .2, turn: -.25 };
+    if (S.mode === 'intro') return low && wide ? { x: W * .9, y: H * .37, h: H * .33, turn: -.3 } : wide ? { x: W * .83, y: H * .9, h: Math.min(H * .47, W * .27), turn: -.3 } : phoneIntro(W, H);
     if (help.open) { const gap = (W - Math.min(640, W)) / 2; if (gap > 210 && !low) { const h = Math.min(H * .44, gap * 1.35); return { x: gap * .52, y: H * .8, h, turn: .3 }; } }
     if (S.mode !== 'dock') return 'ride';
-    if (S.tour) return wide ? { x: W * .86, y: H * (low ? .84 : .76), h: Math.min(H * .46, W * .25), turn: -.4 } : { x: W * .24, y: H * .51, h: H * .24, turn: .3 };
+    if (S.tour) return wide ? { x: W * .86, y: H * (low ? .84 : .76), h: Math.min(H * .46, W * .25), turn: -.4 } : { x: W * .24, y: Math.min(H * .54, H - 240), h: H * .24, turn: .3 };
     if (wide && !low) { const h = clamp(H * .4, 190, 430); return { x: Math.max(h * .35 + 14, W * .115), y: H - 138 - h * .14, h, turn: .35 }; }
     // phones: above whatever controls this project has
     const r = !tools.hidden && tools.offsetHeight ? tools.getBoundingClientRect() : null, open = !panel.hidden && !panel.classList.contains('shut');
@@ -62,8 +64,8 @@ export async function createGuide(ctx) {
   }
 
   // ---- speech ---------------------------------------------------------------
-  function say(id) {
-    const L = lines[id]; if (!L) return; hush(); if (S.mode === 'dock' && id !== 'end') ctx.ui.closeTop(); told.add(id); done = 1e9; const T = talk = { id, L, t: 0, i: -1, wait: 0, last: -1, still: 0 }; voice(T); ctx.ui.hearing(true);
+  function say(id, from = 0) {
+    const L = lines[id]; if (!L) return; hush(); if (S.mode === 'dock' && id !== 'end') ctx.ui.closeTop(); told.add(id); done = 1e9; const T = talk = { id, L, t: from, i: -1, wait: 0, last: -1, still: 0 }; voice(T); ctx.ui.hearing(true);
   }
   function voice(T) { // give the recording a moment to arrive; the captions never wait for long
     if (!audio.on) return; T.wait = 2.5; audio.speak(T.L.f || T.id, () => talk === T ? T.t : -1).then(() => T.wait = 0, () => T.wait = 0);
@@ -74,14 +76,15 @@ export async function createGuide(ctx) {
 
   function speaking(dt) {
     if (audio.on !== was) { was = audio.on; if (talk && !talk.mute) was ? voice(talk) : audio.unspeak(); }
-    if (due && S.t >= due.at) { const d = due; due = null; d.ok() ? say(d.id) : done = S.t; }
+    if (due && S.t >= due.at) { const d = due; due = null; d.ok() ? say(d.id, d.from) : done = S.t; }
     if (!talk) return 0; const T = talk, L = T.L;
     if (T.wait > 0) T.wait -= dt;
     else {
       const at = T.mute ? null : audio.spoken(); if (at === null) T.t += dt; else { T.still = at === T.last ? T.still + dt : 0; T.last = at; T.t = Math.max(T.t, at); if (T.still > 1.2) audio.unspeak(); } // a phone call can stop the sound; the story goes on
     }
     let i = 0; while (i < L.c.length - 1 && T.t >= L.c[i + 1][0]) i++;
-    if (i !== T.i) { T.i = i; text.textContent = L.c[i][1]; skip.textContent = S.tour ? 'Next' : T.id === 'note' ? 'OK' : 'Skip'; bw = 0; if (!T.mute) act = null; }
+    if (i !== T.i) { T.i = i; text.textContent = L.c[i][1].replace(/\b(\w)-(?=\w)/g, '$1-\u2060'); // D-Wave stays on one line
+      skip.textContent = S.tour ? 'Next' : T.id === 'note' ? 'OK' : 'Skip'; bw = 0; if (!T.mute) act = null; }
     if (T.t >= L.t + .15) { hush(); return 0; }
     const f = T.t * 25, a = Math.floor(f), d = (s, k) => +(s[k] ?? 0) / 9; return T.mute || T.wait > 0 ? 0 : lerp(d(L.j, a), d(L.j, a + 1), f - a);
   }
@@ -133,7 +136,10 @@ export async function createGuide(ctx) {
     update(dt) {
       const A = anchor(), W = innerWidth, H = innerHeight, busy = help.open; onBird();
       if (busy !== (over === 'help')) { over = busy ? 'help' : ''; (busy ? help : document.body).append(box); bw = 0; document.body.classList.toggle('with-me', busy && A && A !== 'ride'); }
-      if ((A === null || (S.mode === 'dock' && ctx.ui.reading())) && talk && talk.id !== 'end') hush();
+      const reading = S.mode === 'dock' && ctx.ui.reading();
+      if (reading && S.tour) { // the tour waits while someone reads the résumé or writes, then picks up the same sentence
+        if (talk?.id === S.at) { const { id, L, i } = talk; hush(); done = 1e9; due = { id, from: L.c[Math.max(0, i)][0], ok: () => S.at === id }; } if (due) due.at = S.t + .9;
+      } else if ((A === null || reading) && talk && talk.id !== 'end') hush();
       const seated = A && A !== 'ride'; if (seated) { const k = placed && vis > .02 ? 1 - Math.exp(-4.5 * dt) : 1; for (const n of ['x', 'y', 'h', 'turn']) now[n] = lerp(now[n], A[n], k); placed = true; }
       const go = seated ? 1 : ridden.ok || !A ? 0 : sit; sit = S.snap ? go : clamp(sit + Math.sign(go - sit) * dt / (reduced() ? .3 : 1.05), Math.min(sit, go), Math.max(sit, go)); if (A) vis = S.snap ? 1 : Math.min(1, vis + dt * 1.6); else vis = S.snap ? 0 : Math.max(0, vis - dt * 3);
       const k = ease(sit), hop = reduced() ? 0 : Math.sin(Math.PI * k), pop = vis >= 1 ? 1 : 1 + 2.2 * (vis - 1) ** 3 + 1.2 * (vis - 1) ** 2; // a small overshoot as it appears

@@ -154,7 +154,7 @@ function tour(on) {
 }
 function chart(on) {
   if (on === (S.mode === 'map') || S.mode === 'intro' || S.mode === 'boot') return;
-  if (on) { if (S.mode === 'dock') undock(); S.auto = null; ui.travel(null); ui.prompt(null); S.mode = 'map'; chartCam.z = 1; chartCam.vt = 0; blend(reduced() ? .6 : 3); ui.map(true); audio.chime(4); mark(); }
+  if (on) { S.tour = false; if (S.mode === 'dock') undock(); S.auto = null; ui.travel(null); ui.prompt(null); S.mode = 'map'; chartCam.z = 1; chartCam.vt = 0; blend(reduced() ? .6 : 3); ui.map(true); audio.chime(4); mark(); }
   else { ctx.setting.clear(); ui.map(false); S.mode = 'fly'; if (bird.root.position.y < SEA + 20) bird.root.position.y = 20; blend(2.4); mark(); }
 }
 // The browser's Back closes whatever is open before it leaves the site. One extra history entry stands for "something is open".
@@ -243,7 +243,7 @@ const focus = V(), CHART = { bloom: .5, haze: .13, top: '#06133a', mid: '#0b2a5e
 S.step = dt => {
   S.t += dt; G.uTime.value = S.t; S.speed = f.speed;
   if (S.mode === 'fly') fly(dt); else if (S.mode === 'dock') perch(dt); else if (S.mode === 'map') bird.update(dt, { speed: 0, calm: true });
-  if (S.tour && S.mode === 'dock' && (ctx.guide ? ctx.guide.done(S.t - S.dockT) : S.t - S.dockT > 7)) goto(TOUR[TOUR.indexOf(S.at) + 1]);
+  if (S.tour && S.mode === 'dock' && !ui.reading() && (ctx.guide ? ctx.guide.done(S.t - S.dockT) : S.t - S.dockT > 7)) goto(TOUR[TOUR.indexOf(S.at) + 1]);
   moveCamera(dt);
   let best = null, bd = 1e9; for (const w of S.worlds) {
     const d = camera.position.distanceTo(w.pos); if (d < bd) { bd = d; best = w; } const on = d < 1020 || S.mode === 'map'; w.group.visible = on; const near = d < 250;

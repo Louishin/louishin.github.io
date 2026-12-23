@@ -151,3 +151,15 @@ body.with-me #help::backdrop{background:rgb(var(--n)/.5)}
 #intro .ghost{align-self:stretch}
 @media(min-width:861px),(min-width:561px) and (max-height:520px){body.guided #title{left:max(210px,19vw);font-size:clamp(2rem,6.6vw,6.6rem)}}
 @media(max-width:560px),(max-width:860px) and (min-height:521px){body.guided #title{inset:66px 0 auto}body.docked.touring #hint{left:50%;top:62px;width:92vw}}
+
+/* upright phones: the tour needs no menu, and browser bars leave less height than the screen has */
+@media(max-width:560px),(max-width:860px) and (min-height:521px){body.touring #menu{display:none}body.touring #caption{bottom:30px}body.touring #caption::before{bottom:-60px}}
+@media(max-width:560px) and (max-height:740px){
+ #intro{padding-bottom:18px}#intro::before{inset:0;background:linear-gradient(rgb(var(--n)/0) 3%,rgb(var(--n)/.62) 24%,rgb(var(--n)/.92) 52%)}#intro h1{font-size:clamp(2rem,12.4vw,3.4rem);line-height:1}#intro .lede{font-size:1rem;line-height:1.4;margin:.6em 0 .9em}.loud{margin-bottom:0;font-size:.96rem}
+ #help{padding-block:18px 0}#help h2{font-size:clamp(1.3rem,6.8vw,1.8rem)}#help>p:first-of-type{display:none}#help ul{margin-top:12px}#help .row{position:sticky;bottom:0;margin:0 -22px;padding:6px 22px 12px;background:var(--paper)}
+}
+/* The controls stay in as few rows as they can there, so that they never reach the words the figure is saying. */
+@media(max-width:560px) and (max-height:740px){#tools,body.sheet-in #tools{padding:8px 10px 10px;gap:4px 8px}#tools button{min-height:44px;padding:.2em .72em;font-size:.97rem}}
+@media(max-width:560px) and (max-height:600px){body.docked:has(#talk.show) #hint{display:none}}
+@media(max-width:560px) and (max-height:660px){body.docked:has(#talk.show) #tools .say{display:none}}
+@media(max-width:340px){#talk{max-width:calc(100vw - 90px);font-size:.95rem;padding:8px 12px 0}}
